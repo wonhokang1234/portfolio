@@ -1,0 +1,30 @@
+import { expect, test } from "vitest";
+import { sampleOrb } from "./keyframes";
+
+test("hero is a large uncoloured orb on the right", () => {
+  expect(sampleOrb(0)).toMatchObject({ x: 0.72, scale: 0.32, satellites: 0, weights: [0, 0, 0, 0] });
+});
+
+test("scale interpolates between hero and about", () => {
+  expect(sampleOrb(0.5).scale).toBeCloseTo(0.23);
+});
+
+test("colours are absorbed one at a time through the projects section", () => {
+  expect(sampleOrb(2).weights).toEqual([1, 1, 0, 0]);
+  expect(sampleOrb(2.5).weights).toEqual([1, 1, 1, 1]);
+});
+
+test("satellites arrive through the stack section", () => {
+  expect(sampleOrb(3).satellites).toBe(2);
+});
+
+test("contact is centred, fully coloured and larger than the hero", () => {
+  expect(sampleOrb(5)).toMatchObject({ x: 0.5, scale: 0.36, satellites: 4, weights: [1, 1, 1, 1] });
+  expect(sampleOrb(5).scale).toBeGreaterThan(sampleOrb(0).scale);
+});
+
+test("out of range and invalid progress is clamped", () => {
+  expect(sampleOrb(-1)).toEqual(sampleOrb(0));
+  expect(sampleOrb(99)).toEqual(sampleOrb(5));
+  expect(sampleOrb(NaN)).toEqual(sampleOrb(0));
+});
