@@ -9,15 +9,17 @@ type SplashNavigate = (event: React.MouseEvent<HTMLAnchorElement>, href: string,
 const SplashContext = createContext<SplashNavigate>(() => {});
 
 /** Time for the colour to cover the screen. */
-const COVER_S = 0.45;
-const FADE_S = 0.3;
+const COVER_S = 0.55;
+const FADE_S = 0.45;
+/** Width of the soft edge of the wash, px. */
+const FEATHER = 220;
 const REDUCED_S = 0.15;
 /** The overlay is always gone by this point, whatever happened to the navigation. */
 const SAFETY_MS = 1500;
 
 /**
  * Returns a click handler for project links. A plain click bursts the
- * project's colour from the click point, navigates once the screen is
+ * project's colour, as a soft wash, from the click point, navigates once the screen is
  * covered, then fades out over the new page. Without JavaScript, or with a
  * modifier key, the link behaves like any other link.
  */
@@ -89,12 +91,14 @@ export function SplashProvider({ children }: { children: React.ReactNode }) {
       playing.current = true;
       reduced.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       safety.current = setTimeout(fadeOut, SAFETY_MS);
-      fillEl.style.background = color;
+      // a pastel of the project colour: clearly that project, but gentle on a light page
+      const soft = `color-mix(in oklab, ${color} 58%, white)`;
+      const softer = `color-mix(in oklab, ${color} 30%, white)`;
       rootEl.style.visibility = "visible";
 
       if (reduced.current) {
-        fillEl.style.clipPath = "none";
-        rootEl.style.filter = "none";
+        fillEl.style.maskImage = "none";
+        fillEl.style.background = soft;
         cover.current = gsap.fromTo(
           rootEl,
           { opacity: 0 },
@@ -109,22 +113,23 @@ export function SplashProvider({ children }: { children: React.ReactNode }) {
       const x = fromKeyboard ? box.left + box.width / 2 : event.clientX;
       const y = fromKeyboard ? box.top + box.height / 2 : event.clientY;
       const reach = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-      const circle = { r: 0 };
+      // lightest where the click landed, deepening outward
+      fillEl.style.background = `radial-gradient(circle at ${x}px ${y}px, ${softer}, ${soft} ${Math.round(reach * 0.7)}px)`;
+      // the wash spreads behind a wide feathered edge instead of a hard outline
+      const wash = { r: 0 };
+      const paint = () => {
+        const mask = `radial-gradient(circle at ${x}px ${y}px, #000 ${Math.max(0, wash.r - FEATHER)}px, transparent ${wash.r}px)`;
+        fillEl.style.maskImage = mask;
+        fillEl.style.webkitMaskImage = mask;
+      };
+      paint();
       rootEl.style.opacity = "1";
-      rootEl.style.filter = "url(#splash-liquid)";
-      fillEl.style.clipPath = `circle(0px at ${x}px ${y}px)`;
-      cover.current = gsap.to(circle, {
-        // overshoot a little so the wobbly edge clears the corners
-        r: reach * 1.12,
+      cover.current = gsap.to(wash, {
+        r: reach + FEATHER,
         duration: COVER_S,
-        ease: "power2.in",
-        onUpdate: () => {
-          fillEl.style.clipPath = `circle(${circle.r}px at ${x}px ${y}px)`;
-        },
-        onComplete: () => {
-          rootEl.style.filter = "none";
-          router.push(href);
-        },
+        ease: "power1.inOut",
+        onUpdate: paint,
+        onComplete: () => router.push(href),
       });
     },
     [router, fadeOut],
@@ -142,13 +147,6 @@ export function SplashProvider({ children }: { children: React.ReactNode }) {
       >
         <div ref={fill} className="absolute inset-0" />
       </div>
-      {/* gives the edge of the splash an uneven, liquid outline */}
-      <svg aria-hidden="true" width="0" height="0" className="absolute">
-        <filter id="splash-liquid">
-          <feTurbulence type="fractalNoise" baseFrequency="0.008" numOctaves="2" seed="4" result="noise" />
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="90" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-      </svg>
     </SplashContext.Provider>
   );
 }

@@ -469,3 +469,7 @@ Requested by Wonho. This task needs Wonho at two points, because signing in to V
 - [ ] **Step 3:** The site must not go public with sample content. If real content has not arrived, stop here and tell Wonho the site is live at the Vercel URL with samples and should not be shared yet. When it arrives: replace the samples, add `public/resume.pdf`, run `npm run check:content` (expected: pass), run the full suite, commit and push.
 - [ ] **Step 4:** Add `npm run check:content` to the build script (`"build": "npm run check:content && next build"`) once real content is in, so samples can never be deployed again.
 - [ ] **Step 5:** Put the live URL in the GitHub repository's "About" field: `gh repo edit --homepage <url>`.
+
+## Change after the prototype review
+
+Wonho asked for a softer splash. It is now a pastel of the project colour (lighter at the click point) that spreads behind a 220px feathered edge using a radial-gradient mask, with no clip-path and no SVG filter. Cover takes 550ms and the fade out 450ms. Where Task 5 says clip-path or turbulence filter, this replaces it.
