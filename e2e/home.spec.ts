@@ -67,9 +67,3 @@ test("no image on the page is broken", async ({ page }) => {
   );
   expect(broken).toBe(0);
 });
-
-declare global {
-  interface Window {
-    __orb?: { p: number };
-  }
-}
