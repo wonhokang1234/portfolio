@@ -1,36 +1,83 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio
 
-## Getting Started
+Personal portfolio and resume site. A liquid glass orb follows the visitor down the page, takes on the colour of each project it passes, and gains a satellite for each area of the stack.
 
-First, run the development server:
+Built with Next.js (App Router), TypeScript, Tailwind CSS, GSAP and three.js.
+
+## Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. The orb test page is at http://localhost:3000/lab (development only).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npm test            # unit tests
+npm run test:e2e    # browser tests against a production build
+```
 
-## Learn More
+## Add a project
 
-To learn more about Next.js, take a look at the following resources:
+Add one file to `content/projects/`, named for the URL you want (`my-project.mdx` becomes `/projects/my-project`):
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```mdx
+---
+title: "Project name"
+summary: "One line, 140 characters or fewer."
+accent: "#4dd6a8"
+stack:
+  - { name: "FastAPI", group: backend, why: "Why it was the right tool." }
+role: "What you did."
+outcome: "What changed, with numbers if you have them."
+links: { live: "https://example.com", code: "https://github.com/you/repo" }
+cover: "/projects/my-project.png"
+featured: true
+order: 1
+sample: false
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## The problem
 
-## Deploy on Vercel
+The write-up, in Markdown. Use `<Diagram src="/projects/arch.png" alt="..." caption="..." />` for diagrams.
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `group` is one of `frontend`, `backend`, `ai`, `infra`.
+- `accent` colours the orb, the mouse trail and the click splash for that project.
+- `featured` projects appear on the home page. The orb absorbs the colours of the first four.
+- `cover` and both `links` are optional. Images go in `public/`.
+- A file with a missing or invalid field fails the build and names the field.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Replace the sample content
+
+Everything marked `sample: true` is placeholder text:
+
+- `src/content/profile.ts`: name, headline, about, email, links
+- `src/content/experience.ts`: work and education
+- `src/content/stack.ts`: the stack lists
+- `content/projects/sample-*.mdx`: delete these once real projects exist
+- `public/resume.pdf`: add this file and the resume page offers it as a download
+
+Then run:
+
+```bash
+npm run check:content
+```
+
+It fails while any sample content is left.
+
+## Deploy
+
+The site is static and deploys to Vercel with no configuration: import the GitHub repository at vercel.com and keep the Next.js preset. Set `NEXT_PUBLIC_SITE_URL` to the site's address so link previews point to the right place. Run `npm run check:content` before sharing the address.
+
+## Where things are
+
+- `src/orb/`: the orb. `keyframes.ts` decides what it looks like at each scroll position, `OrbCanvas.tsx` and `shaders/` draw it, `CssOrb.tsx` is the fallback without WebGL.
+- `src/splash/`: the colour wash when a project is opened.
+- `src/components/home/`: the home page sections.
+- `src/app/globals.css`: colours, glass and type tokens.
+- `docs/superpowers/`: the design and the build plan.
