@@ -1,21 +1,130 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens. Light, luminous glass: the page and chrome stay near
+ * neutral so the orb is the main source of colour.
+ */
 :root {
-  --background: #f3f6fb;
-  --foreground: #171717;
+  --mist: #eef2f8;        /* page */
+  --mist-high: #f8fafd;   /* page highlight */
+  --ink: #131a2b;         /* text */
+  --slate: #465066;       /* secondary text, 4.5:1 or better on glass */
+  --orb: #8fb8ff;         /* the orb's own blue */
+  --focus: #2449c7;       /* focus rings and links */
+
+  --glass: rgb(255 255 255 / 0.72);        /* panels that carry body text */
+  --glass-light: rgb(255 255 255 / 0.42);  /* decorative or large-type panels */
+  --glass-edge: rgb(255 255 255 / 0.85);
+  --glass-blur: 22px;
+  --glass-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 24px 60px -28px rgb(30 50 110 / 0.32);
+
+  --radius-panel: 28px;
+  --radius-card: 22px;
+  --radius-chip: 999px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-mist: var(--mist);
+  --color-ink: var(--ink);
+  --color-slate: var(--slate);
+  --color-orb: var(--orb);
+  --color-focus: var(--focus);
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --radius-panel: var(--radius-panel);
+  --radius-card: var(--radius-card);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: radial-gradient(120% 80% at 15% 0%, var(--mist-high), var(--mist) 60%) fixed;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Glass panels. The blur needs something behind it; the orb provides that. */
+.glass,
+.glass-light {
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+}
+
+.glass {
+  background: var(--glass);
+}
+
+.glass-light {
+  background: var(--glass-light);
+}
+
+/* Without backdrop blur the panels turn nearly solid, so text stays readable. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: rgb(255 255 255 / 0.94);
+  }
+  .glass-light {
+    background: rgb(255 255 255 / 0.8);
+  }
+}
+
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+  z-index: 60;
+  transform: translateY(-200%);
+  border-radius: var(--radius-chip);
+  background: var(--ink);
+  color: white;
+  padding: 0.6rem 1rem;
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* The orb without WebGL. Position, size and colours come from CssOrb. */
@@ -33,9 +142,9 @@ body {
     radial-gradient(circle at 28% 72%, var(--orb-c1, transparent), transparent 55%),
     radial-gradient(circle at 74% 74%, var(--orb-c2, transparent), transparent 55%),
     radial-gradient(circle at 50% 50%, var(--orb-c3, transparent), transparent 60%),
-    radial-gradient(circle at 50% 50%, rgb(159 196 255), rgb(190 215 255));
+    radial-gradient(circle at 50% 50%, rgb(143 184 255), rgb(190 215 255));
   filter: blur(6px);
-  box-shadow: 0 0 60px 10px rgb(159 196 255 / 0.35);
+  box-shadow: 0 0 60px 10px rgb(143 184 255 / 0.35);
 }
 
 .css-orb-live {

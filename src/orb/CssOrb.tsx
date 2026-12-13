@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { currentTarget } from "./target";
 
-const BASE = "159 196 255";
+const BASE = "143 184 255";
 
 /**
  * The orb without WebGL: blurred gradients in a slowly morphing blob.
