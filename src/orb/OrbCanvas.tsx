@@ -201,7 +201,7 @@ function OrbQuad() {
       const u = w4.material.uniforms;
       let strength = 0;
       if (now && before) {
-        const speed = Math.hypot(now.x - before.x, now.y - before.y) / (dt * 1000);
+        const speed = dt > 0 ? Math.hypot(now.x - before.x, now.y - before.y) / (dt * 1000) : 0;
         strength = stampStrength(speed);
         u.uFrom.value.set(before.x / size.width, 1 - before.y / size.height);
         u.uTo.value.set(now.x / size.width, 1 - now.y / size.height);

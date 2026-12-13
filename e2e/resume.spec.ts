@@ -1,13 +1,14 @@
 import { expect, test } from "@playwright/test";
+import { profile, projects } from "./content";
 
 test("the resume is a plain page with everything on it", async ({ page }) => {
   await page.goto("/resume");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sample Name");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(profile.name);
   for (const name of ["Experience", "Education", "Projects", "Stack"]) {
     await expect(page.getByRole("heading", { level: 2, name, exact: true })).toBeVisible();
   }
-  for (const n of ["one", "two", "three", "four"]) {
-    await expect(page.getByRole("heading", { name: `Sample project ${n}` })).toBeVisible();
+  for (const project of projects) {
+    await expect(page.getByRole("heading", { level: 3, name: project.title, exact: true })).toBeVisible();
   }
   await expect(page.getByRole("link", { name: "Back to site" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(0);

@@ -57,8 +57,8 @@ The write-up, in Markdown. Use `<Diagram src="/projects/arch.png" alt="..." capt
 Everything marked `sample: true` is placeholder text:
 
 - `src/content/profile.ts`: name, headline, about, email, links
-- `src/content/experience.ts`: work and education
-- `src/content/stack.ts`: the stack lists
+- `src/content/experience.ts`: work and education, then set `experienceIsSample` to false
+- `src/content/stack.ts`: the stack lists, then set `stackIsSample` to false
 - `content/projects/sample-*.mdx`: delete these once real projects exist
 - `public/resume.pdf`: add this file and the resume page offers it as a download
 
@@ -68,11 +68,11 @@ Then run:
 npm run check:content
 ```
 
-It fails while any sample content is left.
+It fails while any sample content is left. While it does, every page also tells search engines not to index the site.
 
 ## Deploy
 
-The site is static and deploys to Vercel with no configuration: import the GitHub repository at vercel.com and keep the Next.js preset. Set `NEXT_PUBLIC_SITE_URL` to the site's address so link previews point to the right place. Run `npm run check:content` before sharing the address.
+The site is static and deploys to Vercel with no configuration: import the GitHub repository at vercel.com and keep the Next.js preset. Link previews use the Vercel production address automatically; set `NEXT_PUBLIC_SITE_URL` if you add a custom domain. Run `npm run check:content` before sharing the address.
 
 ## Where things are
 

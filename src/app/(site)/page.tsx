@@ -24,7 +24,7 @@ export default function HomePage() {
   const accents = projects.slice(0, 4).map((project) => project.accent);
 
   return (
-    <main>
+    <main id="main" tabIndex={-1}>
       <HomeScroll accents={accents} />
       <Hero profile={profile} />
       <About profile={profile} />

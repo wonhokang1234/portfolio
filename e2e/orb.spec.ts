@@ -68,3 +68,18 @@ test("a browser that draws WebGL on the CPU gets the CSS orb", async ({ page }) 
   await page.goto("/lab");
   await expect(page.locator(layer)).toHaveAttribute("data-orb-mode", "css");
 });
+
+test("if the WebGL orb fails to start, the page falls back to the CSS orb instead of crashing", async ({ page }) => {
+  await pretendHardwareGpu(page);
+  // the capability probe uses a detached canvas; the real one is in the page
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: unknown[]) {
+      if (this.isConnected) throw new Error("simulated renderer failure");
+      return (original as (...a: unknown[]) => unknown).apply(this, args);
+    } as typeof original;
+  });
+  await page.goto("/lab");
+  await expect(page.locator(layer)).toHaveAttribute("data-orb-mode", "css");
+  await expect(page.getByTestId("lab-sample-text")).toBeVisible();
+});

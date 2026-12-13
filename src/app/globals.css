@@ -95,7 +95,8 @@ a {
 /* How strongly a panel is lit by the pointer, 0 to 1. Registered so it can ease. */
 @property --lit {
   syntax: "<number>";
-  inherits: false;
+  /* inherited so the panel's ::before, which paints the light, can read it */
+  inherits: true;
   initial-value: 0;
 }
 
@@ -103,6 +104,8 @@ a {
   .glass,
   .glass-light {
     position: relative;
+    /* reset here so a panel inside a lit panel does not light up with it */
+    --lit: 0;
     transition: --lit 0.35s var(--ease-out);
     isolation: isolate;
     border: 1px solid var(--glass-edge);
@@ -341,7 +344,7 @@ a {
       transform: none;
     }
     .project-card:hover .project-haze,
-    .project-card:hover .project-drop {
+    li > .project-card:hover .project-drop {
       scale: none;
       rotate: none;
     }
@@ -366,6 +369,11 @@ a {
   background: var(--ink);
   color: white;
   padding: 0.6rem 1rem;
+}
+
+/* the skip link moves focus here; it is not a control, so it shows no ring */
+main:focus {
+  outline: none;
 }
 
 .skip-link:focus {

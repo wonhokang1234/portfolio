@@ -54,7 +54,7 @@ export default function ResumePage() {
   ];
 
   return (
-    <main className="resume flex-1 px-5 py-10 sm:px-8">
+    <main id="main" tabIndex={-1} className="resume flex-1 px-5 py-10 sm:px-8">
       <HideOrb />
       <div className="mx-auto w-full max-w-[46rem]">
         <div className="no-print mb-10 flex flex-wrap items-center justify-between gap-3">

@@ -32,7 +32,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   );
 
   return (
-    <main className="relative flex-1 px-5 pb-24 pt-28 sm:px-8">
+    <main id="main" tabIndex={-1} className="relative flex-1 px-5 pb-24 pt-28 sm:px-8">
       <OrbTint accent={project.accent} />
       {/* a faint wash of the project's colour, so the page keeps the tint the splash arrived with */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10" style={{ background: project.accent, opacity: 0.08 }} />

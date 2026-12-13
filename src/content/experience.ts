@@ -1,6 +1,8 @@
 import type { ExperienceEntry } from "./types";
 
-// SAMPLE CONTENT. Newest first.
+// SAMPLE CONTENT. Newest first. Set this to false once the entries below are real.
+export const experienceIsSample = true;
+
 export const experience: ExperienceEntry[] = [
   {
     kind: "work",

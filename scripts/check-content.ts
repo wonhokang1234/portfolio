@@ -1,13 +1,7 @@
 // Fails if any placeholder content is left, so samples are never deployed.
-import { profile } from "../src/content/profile";
-import { getProjects } from "../src/content/projects";
+import { sampleContentFiles } from "../src/content/sample";
 
-const offenders = [
-  ...(profile.sample ? ["src/content/profile.ts"] : []),
-  ...getProjects()
-    .filter((project) => project.sample)
-    .map((project) => `content/projects/${project.slug}.mdx`),
-];
+const offenders = sampleContentFiles();
 
 if (offenders.length > 0) {
   console.error("Sample content is still in place:\n  " + offenders.join("\n  "));

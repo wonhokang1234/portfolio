@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { featured, first, profile } from "./content";
 
 const headings = ["About", "Projects", "Stack", "Experience", "Contact"];
 
@@ -7,12 +8,14 @@ test.describe("without JavaScript", () => {
 
   test("all the content is still there to read", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sample Name");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(profile.name);
     for (const name of headings) {
       await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
     }
-    await expect(page.locator("[data-project-card]")).toHaveCount(3);
-    await expect(page.getByRole("heading", { name: "Sample project one" })).toBeVisible();
+    await expect(page.locator("[data-project-card]")).toHaveCount(featured.length);
+    for (const project of featured) {
+      await expect(page.getByRole("heading", { level: 3, name: project.title, exact: true })).toBeVisible();
+    }
   });
 });
 
@@ -56,12 +59,23 @@ test.describe("on a 360px wide phone", () => {
 
 test("clicking a project card opens that project", async ({ page }) => {
   await page.goto("/");
+  test.skip(featured.length === 0, "no featured projects");
+  // the real card goes through the colour splash on its way to the project
   await page.locator("[data-project-card]").first().click();
-  await expect(page).toHaveURL(/\/projects\/sample-one$/);
+  await expect(page.locator("[data-splash]")).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/projects/${first.slug}$`));
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(first.title);
+  await expect(page.locator("[data-splash]")).toBeHidden({ timeout: 2500 });
 });
 
-test("no image on the page is broken", async ({ page }) => {
+test("cover images load, and no image on the page is broken", async ({ page }) => {
   await page.goto("/");
+  const covers = featured.filter((project) => project.cover).length;
+  await expect(page.locator("[data-project-card] img")).toHaveCount(covers);
+  for (const img of await page.locator("[data-project-card] img").all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  }
   const broken = await page.evaluate(() =>
     Array.from(document.images).filter((img) => img.complete && img.naturalWidth === 0).length,
   );

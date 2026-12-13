@@ -26,7 +26,7 @@ export function LabClient() {
   const section = SECTION_IDS[Math.min(Math.round(p), SECTION_IDS.length - 1)];
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-xl flex-col gap-6 px-6 py-10">
+    <main id="main" tabIndex={-1} className="mx-auto flex min-h-screen max-w-xl flex-col gap-6 px-6 py-10">
       <h1 className="text-2xl font-semibold">Orb lab</h1>
 
       <div className="rounded-2xl border border-white/70 bg-white/55 p-5 shadow-lg backdrop-blur-xl">

@@ -14,3 +14,9 @@ test("the wake falls under 5% within one second", () => {
   expect(decayFactor(1)).toBeCloseTo(0.0498, 3);
   expect(decayFactor(0)).toBe(1);
 });
+
+test("a meaningless speed leaves no colour instead of poisoning the wake", () => {
+  expect(stampStrength(NaN)).toBe(0);
+  expect(stampStrength(Infinity)).toBe(1);
+  expect(stampStrength(-3)).toBe(0);
+});
