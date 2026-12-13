@@ -48,6 +48,32 @@ test.describe("with reduced motion", () => {
     expect(await drop.evaluate((el) => getComputedStyle(el).scale)).toBe("none");
   });
 
+  test("scrolling leaves the page flat: nothing leans, shifts or is absorbed", async ({ page }) => {
+    await page.goto("/");
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < height; y += 500) {
+      await page.evaluate((to) => window.scrollTo(0, to), y);
+      const moved = await page.evaluate(() =>
+        Array.from(document.querySelectorAll<HTMLElement>("#main *, [data-nav] nav"))
+          .filter((el) => {
+            const style = getComputedStyle(el);
+            return style.transform !== "none" || style.translate !== "none" || style.scale !== "none" || style.rotate !== "none";
+          })
+          .map((el) => el.className || el.tagName),
+      );
+      expect(moved, `at ${y}px`).toEqual([]);
+    }
+    await expect(page.locator("[data-absorbed]")).toHaveCount(0);
+    expect(await page.evaluate(() => window.__orb?.dock)).toBeNull();
+  });
+
+  test("the orb is a still picture that scrolls away with the hero", async ({ page }) => {
+    await page.goto("/");
+    const layer = page.locator("[data-orb-mode=still]");
+    await expect(layer).toHaveCount(1);
+    expect(await layer.evaluate((el) => getComputedStyle(el).position)).toBe("absolute");
+  });
+
   test("scrolling does not move the orb", async ({ page }) => {
     await page.goto("/");
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));

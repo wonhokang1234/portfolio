@@ -17,6 +17,12 @@ export const orb: {
   wakeColor: RGB | null;
   /** Index of the stack group whose satellite is highlighted, 0..3. */
   highlightGroup: number | null;
+  /**
+   * A place on the page the orb rests in while its part of the page is on
+   * screen: a hole in a project card, the gap between the stack columns.
+   * Null means the orb follows its keyframes.
+   */
+  dock: HTMLElement | null;
 } = {
   view: "home",
   p: 0,
@@ -24,6 +30,7 @@ export const orb: {
   accents: [],
   wakeColor: null,
   highlightGroup: null,
+  dock: null,
 };
 
 // A handle for debugging and browser tests: `__orb` in the console shows the live state.

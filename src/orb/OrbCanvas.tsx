@@ -18,6 +18,10 @@ const damp = (from: number, to: number, rate: number, dt: number) =>
   to + (from - to) * Math.exp(-rate * dt);
 
 const RATE = 6;
+/** A docked orb is held by something that scrolls, so it follows much more closely. */
+const DOCK_RATE = 16;
+/** Speed, in orb radii per second, at which the body is fully stretched. */
+const STRETCH_AT = 9;
 /** How far the orb leans toward the pointer, as a fraction of the viewport. */
 const LEAN = 0.03;
 
@@ -35,6 +39,7 @@ function makeUniforms() {
     uSatellites: { value: 0 },
     uHighlight: { value: -1 },
     uPointer: { value: new THREE.Vector2(-1e5, -1e5) },
+    uVelocity: { value: new THREE.Vector2() },
     uOpacity: { value: 0 },
     uWake: { value: null as THREE.Texture | null },
     uWakeOpacity: { value: 1 },
@@ -156,8 +161,11 @@ function OrbQuad() {
       opacity: 0,
       satellites: state.satellites,
     });
-    d.x = damp(d.x, state.x, RATE, dt);
-    d.y = damp(d.y, state.y, RATE, dt);
+    const rate = target.docked ? DOCK_RATE : RATE;
+    const beforeX = d.x;
+    const beforeY = d.y;
+    d.x = damp(d.x, state.x, rate, dt);
+    d.y = damp(d.y, state.y, rate, dt);
     d.scale = damp(d.scale, state.scale, RATE, dt);
     d.opacity = damp(d.opacity, target.opacity, RATE, dt);
     d.satellites = damp(d.satellites, state.satellites, RATE, dt);
@@ -178,6 +186,16 @@ function OrbQuad() {
         h - pointer.current.y * ratio,
       );
     }
+
+    // The body stretches along its path while it travels, like a drop on
+    // the move. Velocity is eased so a stop relaxes instead of snapping.
+    const radiusPx = Math.max(1, d.scale * Math.min(size.width, size.height));
+    const velocity = uniforms.uVelocity.value as THREE.Vector2;
+    const scaleV = dt > 0 ? 1 / (dt * radiusPx * STRETCH_AT) : 0;
+    velocity.set(
+      damp(velocity.x, Math.max(-1, Math.min(1, (d.x - beforeX) * size.width * scaleV)), 10, dt),
+      damp(velocity.y, Math.max(-1, Math.min(1, -(d.y - beforeY) * size.height * scaleV)), 10, dt),
+    );
 
     uniforms.uTime.value += dt;
     uniforms.uRes.value.set(w, h);

@@ -34,6 +34,8 @@
     0 28px 64px -30px rgb(30 50 110 / 0.34);
   /* the colour a panel's edge catches near the pointer; project cards set their own */
   --sheen-color: var(--orb);
+  /* the colour the page has most recently absorbed; the navigation and small marks take it on */
+  --tint: var(--orb);
 
   --radius-panel: 28px;
   --radius-card: 22px;
@@ -48,15 +50,24 @@
   --color-slate: var(--slate);
   --color-orb: var(--orb);
   --color-focus: var(--focus);
-  --font-display: var(--font-bricolage), var(--font-korean), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-instrument), var(--font-korean), ui-sans-serif, system-ui, sans-serif;
+  /* one Latin family in two widths: wide for display, regular for reading */
+  --font-display: var(--font-mona), var(--font-korean), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-mona), var(--font-korean), ui-sans-serif, system-ui, sans-serif;
   --radius-panel: var(--radius-panel);
   --radius-card: var(--radius-card);
+}
+
+/* Registered so the absorbed colour eases from one project to the next. */
+@property --tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #8fb8ff;
 }
 
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 6rem;
+  transition: --tint 0.6s var(--ease-out);
 }
 
 body {
@@ -69,9 +80,15 @@ body {
 
 h1, h2, h3 {
   font-family: var(--font-display);
+  font-stretch: 114%;
   line-height: 1.05;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   text-wrap: balance;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--tint) 45%, white);
+  color: var(--ink);
 }
 
 p {
@@ -215,55 +232,64 @@ a {
   }
 
   /*
-   * A project card. --accent is the project's colour: it sits behind the
-   * glass as a haze, forms the drop, and colours the rim and the shadow.
+   * A project card is a slab of glass with a round hole through it. The hole
+   * holds a drop of the project's colour until the orb comes by and takes it.
+   * --accent is the project's colour; --hx, --hy and --hr place the hole.
    */
   .project-card {
     --sheen-color: var(--accent);
-    transition:
-      transform 0.45s var(--ease-out),
-      box-shadow 0.45s var(--ease-out);
+    --hx: calc(100% - 3.1rem);
+    --hy: 3.1rem;
+    --hr: 1.9rem;
+    position: relative;
+    display: block;
+    border-radius: var(--radius-card);
+    /* the pane is masked, which would cut its shadow off, so the card carries it */
+    box-shadow:
+      0 2px 6px -2px rgb(30 50 110 / 0.1),
+      0 30px 64px -32px color-mix(in oklab, var(--accent) 45%, rgb(30 50 110 / 0.7));
   }
 
-  .project-card:hover {
-    transform: translateY(-4px);
+  .project-pane {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
     box-shadow:
       0 1px 0 rgb(255 255 255 / 0.95) inset,
-      0 -1px 0 rgb(40 60 120 / 0.06) inset,
-      0 0 0 1px rgb(40 60 120 / 0.055),
-      0 2px 6px -2px rgb(30 50 110 / 0.1),
-      0 34px 64px -34px color-mix(in oklab, var(--accent) 70%, rgb(30 50 110));
+      0 -1px 0 rgb(40 60 120 / 0.06) inset;
+    -webkit-mask-image: radial-gradient(circle var(--hr) at var(--hx) var(--hy), transparent calc(100% - 1px), #000);
+    mask-image: radial-gradient(circle var(--hr) at var(--hx) var(--hy), transparent calc(100% - 1px), #000);
   }
 
-  /*
-   * Text only ever reaches the outer part of the haze, where it is under
-   * 25% of the accent. That keeps secondary text above 4.5:1 for any accent
-   * colour, even a very dark one.
-   */
-  .project-haze {
+  @media (hover: hover) {
+    .project-card:hover .project-pane {
+      --lit: 1;
+    }
+    .project-card:hover .project-pane::after {
+      opacity: 0.8;
+    }
+  }
+
+  /* The rim of the hole: a bevel that catches light above and shade below. */
+  .project-well {
     position: absolute;
-    z-index: -1;
-    right: -6rem;
-    top: -6rem;
-    width: 14rem;
-    height: 14rem;
+    left: calc(var(--hx) - var(--hr));
+    top: calc(var(--hy) - var(--hr));
+    width: calc(var(--hr) * 2);
+    height: calc(var(--hr) * 2);
     border-radius: 50%;
-    background: radial-gradient(closest-side, color-mix(in oklab, var(--accent) 36%, transparent), transparent);
-    transition: scale 0.6s var(--ease-out);
     pointer-events: none;
-  }
-
-  .project-card:hover .project-haze {
-    scale: 1.25;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.95),
+      0 0 0 2px rgb(40 60 120 / 0.07),
+      inset 0 3px 7px -2px rgb(30 50 110 / 0.28),
+      inset 0 -2px 3px -1px rgb(255 255 255 / 0.9);
   }
 
   /* A drop of the project's colour, the same one the orb absorbs. */
   .project-drop {
     position: absolute;
-    right: 1.25rem;
-    top: 1.25rem;
-    width: 3rem;
-    height: 3rem;
+    inset: 17%;
     border-radius: 46% 54% 52% 48% / 50% 46% 54% 50%;
     background:
       radial-gradient(circle at 30% 26%, rgb(255 255 255 / 0.95), transparent 22%),
@@ -271,12 +297,12 @@ a {
       radial-gradient(circle at 42% 38%, color-mix(in oklab, var(--accent) 78%, white), var(--accent) 68%, color-mix(in oklab, var(--accent) 84%, var(--ink)));
     box-shadow:
       0 0 0 1px rgb(255 255 255 / 0.35) inset,
-      0 18px 30px -14px color-mix(in oklab, var(--accent) 85%, var(--ink));
+      0 10px 18px -10px color-mix(in oklab, var(--accent) 85%, var(--ink));
     transition:
       border-radius 0.9s var(--ease-out),
       rotate 0.9s var(--ease-out),
-      scale 0.6s var(--ease-out);
-    pointer-events: none;
+      scale 0.55s var(--ease-out),
+      opacity 0.4s var(--ease-out);
   }
 
   /* no two drops are quite the same shape */
@@ -294,19 +320,20 @@ a {
     scale: 1.07;
   }
 
-  @media (min-width: 40rem) {
-    .project-haze {
-      top: 50%;
-      width: 24rem;
-      height: 24rem;
-      translate: 0 -50%;
+  /* the orb has taken this project's colour: the drop is gone from its hole */
+  li[data-absorbed] > .project-card .project-drop {
+    scale: 0;
+    opacity: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .project-card {
+      --hr: 5rem;
+      --hy: 50%;
+      --hx: calc(100% - 7.25rem);
     }
-    .project-drop {
-      right: 2.25rem;
-      top: 50%;
-      width: 6.5rem;
-      height: 6.5rem;
-      translate: 0 -50%;
+    .project-card[data-side="left"] {
+      --hx: 7.25rem;
     }
   }
 
@@ -333,17 +360,13 @@ a {
       animation: none;
     }
     .button,
-    .project-card,
-    .project-haze,
     .project-drop {
       transition: none;
     }
     .button:hover,
-    .button:active,
-    .project-card:hover {
+    .button:active {
       transform: none;
     }
-    .project-card:hover .project-haze,
     li > .project-card:hover .project-drop {
       scale: none;
       rotate: none;
@@ -432,4 +455,366 @@ main:focus {
 
 :lang(ko) body {
   line-height: 1.7;
+}
+
+/* Korean headings: Hangul is denser than Latin, so it gets less tightening and more leading. */
+:lang(ko) :is(h1, h2, h3) {
+  letter-spacing: -0.015em;
+  line-height: 1.18;
+}
+
+/* With reduced motion the orb is a still picture in the hero and scrolls away with it. */
+[data-orb-mode="still"] {
+  position: absolute;
+  height: 100svh;
+}
+
+/* Tilted cards may reach past the screen edge; they must not widen the page. */
+#content {
+  overflow-x: clip;
+}
+
+/*
+ * On wide screens the orb has its own place in each section, so text there
+ * can sit on the page itself. On narrow screens the orb is behind the text
+ * and the same block is a glass panel.
+ */
+@media (min-width: 64rem) {
+  .glass.lg-clear {
+    background: none;
+    border-color: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    isolation: auto;
+  }
+  .glass.lg-clear::before,
+  .glass.lg-clear::after {
+    display: none;
+  }
+}
+
+/*
+ * Navigation. Three separate pieces of glass: the name, the sections and
+ * the actions. At the top of a wide page they are clear and the hero shows
+ * through; once the page moves they frost over. On narrow screens the
+ * sections sit in a dock at the bottom, within reach of a thumb.
+ */
+@property --nav-l {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --nav-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.site-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  pointer-events: none;
+  padding: 0.75rem 0.75rem 0;
+}
+
+.site-nav nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.nav-island {
+  position: relative;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  min-height: 2.875rem;
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  background: var(--glass);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  transition:
+    background-color 0.35s var(--ease-out),
+    border-color 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out);
+}
+
+.nav-mark {
+  gap: 0.55rem;
+  padding: 0 1rem 0 0.8rem;
+  font-family: var(--font-display);
+  font-stretch: 114%;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* A seed of the orb beside the name. It carries the colour the page last absorbed. */
+.nav-seed {
+  width: 0.8rem;
+  height: 0.8rem;
+  flex: none;
+  border-radius: 46% 54% 52% 48% / 50% 46% 54% 50%;
+  background: radial-gradient(circle at 32% 28%, white, color-mix(in oklab, var(--tint) 80%, white) 55%, color-mix(in oklab, var(--tint) 80%, var(--ink)));
+  box-shadow: 0 3px 6px -2px color-mix(in oklab, var(--tint) 80%, var(--ink));
+  animation: css-orb-morph 9s ease-in-out infinite;
+}
+
+.nav-links {
+  position: fixed;
+  left: 50%;
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.3rem;
+  font-size: 0.8125rem;
+  /* five long labels in a large text size can outgrow a small phone; the dock then scrolls sideways instead of the page */
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav-link {
+  position: relative;
+  z-index: 1;
+  display: block;
+  padding: 0.5rem 0.5rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/*
+ * The bead that marks where the visitor is. It is one layer clipped to the
+ * current link; its two edges move at different speeds, so it stretches
+ * toward the next link and then draws in, the way a drop of liquid moves.
+ */
+.nav-bead {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--tint) 30%, white), color-mix(in oklab, var(--tint) 52%, white));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9);
+  clip-path: inset(0.3rem calc(100% - var(--nav-r)) 0.3rem var(--nav-l) round 999px);
+  opacity: 0;
+  transition:
+    --nav-l 0.5s var(--ease-out),
+    --nav-r 0.3s var(--ease-out),
+    opacity 0.25s;
+}
+
+.nav-bead[data-dir="left"] {
+  transition:
+    --nav-l 0.3s var(--ease-out),
+    --nav-r 0.5s var(--ease-out),
+    opacity 0.25s;
+}
+
+.nav-bead[data-on] {
+  opacity: 1;
+}
+
+.nav-actions {
+  gap: 0.25rem;
+  padding: 0.3rem;
+  font-size: 0.95rem;
+}
+
+.nav-lang {
+  display: flex;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.nav-lang > * {
+  padding: 0.45rem 0.55rem;
+  border-radius: 999px;
+}
+
+.nav-lang-on {
+  background: rgb(19 26 43 / 0.08);
+  color: var(--ink);
+}
+
+.nav-lang-off {
+  color: var(--slate);
+  transition: color 0.2s;
+}
+
+.nav-resume {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .nav-link:hover,
+  .nav-lang-off:hover {
+    color: var(--ink);
+  }
+  /* before the bead can move (no script), a hovered link still answers */
+  .nav-links:not([data-live]) .nav-link:hover {
+    background: rgb(19 26 43 / 0.06);
+  }
+}
+
+@media (min-width: 64rem) {
+  .site-nav {
+    padding: 0.9rem 1.5rem 0;
+  }
+  .site-nav nav {
+    transition: transform 0.45s var(--ease-out);
+  }
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .nav-links {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    translate: none;
+    font-size: 0.95rem;
+    overflow-x: visible;
+  }
+  .nav-link {
+    padding: 0.5rem 0.9rem;
+  }
+  /* at the top of the page the pieces are clear and sit a little lower, part of the hero */
+  @media (prefers-reduced-motion: no-preference) {
+    .site-nav[data-top] nav {
+      transform: translateY(0.6rem);
+    }
+  }
+  .site-nav[data-top] .nav-island {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-seed {
+    animation: none;
+  }
+}
+
+/*
+ * Depth. Scroll code writes --v on an element: -1 as it enters from below,
+ * 0 at rest in the middle of the screen, 1 as it leaves at the top, and --va
+ * for its distance from rest. The page shares the orb's space: things lean
+ * back as they come and go and lie flat while they are being read. Without
+ * script, or with reduced motion, both stay at 0 and nothing is transformed.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* the viewpoint belongs to the element that is measured, so the thing that leans has no transform at all at rest */
+  [data-depth] {
+    perspective: 1400px;
+  }
+
+  .depth-card {
+    transform: translate3d(0, 0, calc(var(--va, 0) * -70px)) rotateX(calc(var(--v, 0) * -7deg));
+  }
+
+  .depth-slab {
+    transform: translate3d(0, 0, calc(var(--va, 0) * -120px)) rotateX(calc(var(--v, 0) * -11deg));
+    transform-origin: 50% 0;
+  }
+
+  /* the name leaves faster than the line under it, so the hero comes apart in depth */
+  .depth-name {
+    translate: 0 calc(var(--hero, 0) * -20vh);
+    scale: calc(1 - var(--hero, 0) * 0.12);
+    transform-origin: 0 100%;
+  }
+
+  .depth-lead {
+    translate: 0 calc(var(--hero, 0) * -5vh);
+  }
+
+  @media (min-width: 48rem) {
+    .depth-card {
+      transform: translate3d(0, 0, calc(var(--va, 0) * -110px)) rotateX(calc(var(--v, 0) * -9deg))
+        rotateY(calc(var(--v, 0) * var(--turn, 1) * 6deg));
+    }
+    .project-card[data-side="left"] {
+      --turn: -1;
+    }
+    .depth-near {
+      translate: 0 calc(var(--v, 0) * -3.5rem);
+    }
+    .depth-far {
+      translate: 0 calc(var(--v, 0) * 2.5rem);
+    }
+    .depth-forward {
+      transform: translate3d(0, 0, calc(var(--va, 0) * -160px)) rotateY(calc(var(--va, 0) * -9deg));
+      transform-origin: 100% 50%;
+    }
+  }
+}
+
+/* An empty place the orb comes to rest in. It is only a position; the orb is drawn behind the page. */
+.orb-well {
+  display: none;
+  pointer-events: none;
+}
+
+@media (min-width: 64rem) {
+  .orb-well {
+    display: block;
+    aspect-ratio: 1;
+  }
+}
+
+/*
+ * The name, and the heading that answers it at the end of the page. The
+ * widest cut of the display face; in Latin each word takes a line and the
+ * second steps in, toward the orb.
+ */
+.hero-name {
+  font-size: clamp(3.5rem, 19vw, 8.5rem);
+  font-weight: 600;
+  font-stretch: 125%;
+  line-height: 0.86;
+  letter-spacing: -0.04em;
+}
+
+.hero-name > span + span {
+  margin-left: 0.55em;
+}
+
+/* "Contact" is longer than either word of the name, so on a phone it is set a step smaller */
+.hero-name-end {
+  font-size: clamp(3rem, 15.5vw, 8.5rem);
+}
+
+:lang(ko) .hero-name {
+  font-size: clamp(4rem, 24vw, 10rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+@media (min-width: 64rem) {
+  .hero-name {
+    font-size: clamp(7rem, 13.2vw, 15.5rem);
+  }
+  :lang(ko) .hero-name {
+    font-size: clamp(8rem, 15.5vw, 17rem);
+  }
+  .hero-name > span + span {
+    margin-left: 0.95em;
+  }
 }

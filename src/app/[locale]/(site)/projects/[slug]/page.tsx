@@ -40,37 +40,39 @@ export default async function ProjectPage({ params }: PageProps<"/[locale]/proje
   );
 
   return (
-    <main id="main" tabIndex={-1} className="relative flex-1 px-5 pb-24 pt-28 sm:px-8">
+    <main id="main" tabIndex={-1} className="relative flex-1 px-5 pb-28 pt-28 sm:px-8 lg:px-12">
       <OrbTint accent={project.accent} />
       {/* a faint wash of the project's colour, so the page keeps the tint the splash arrived with */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10" style={{ background: project.accent, opacity: 0.08 }} />
 
-      <div className="mx-auto w-full max-w-5xl">
-        <div className="lg:max-w-[46rem]">
-          <Link
-            href={localePath(locale, "/#projects")}
-            className="text-focus underline decoration-focus/40 decoration-1 transition-colors duration-200 hover:decoration-focus"
-          >
-            {t.project.back}
-          </Link>
+      <div className="mx-auto w-full max-w-[90rem]">
+        <Link
+          href={localePath(locale, "/#projects")}
+          className="text-focus underline decoration-focus/40 decoration-1 transition-colors duration-200 hover:decoration-focus"
+        >
+          {t.project.back}
+        </Link>
 
-          <header className="mt-6">
-            <h1 className="text-[clamp(2.5rem,7vw,4.5rem)] font-semibold tracking-[-0.035em]">{project.title}</h1>
-            <p className="mt-4 max-w-[38rem] text-xl leading-snug sm:text-[1.375rem]">{project.summary}</p>
-            {project.links.live || project.links.code ? (
-              <div className="mt-6 flex flex-wrap gap-3">
-                {project.links.live ? <ButtonLink href={project.links.live}>{t.project.live}</ButtonLink> : null}
-                {project.links.code ? (
-                  <ButtonLink href={project.links.code} variant="ghost">
-                    {t.project.code}
-                  </ButtonLink>
-                ) : null}
-              </div>
-            ) : null}
-          </header>
+        {/* the title runs wide, toward the orb; everything under it hangs off an uneven two-column grid */}
+        <header className="mt-6 lg:mt-10">
+          <h1 className="max-w-[18ch] text-[clamp(2.5rem,7.5vw,6.5rem)] font-semibold tracking-[-0.04em]">{project.title}</h1>
+          <p className="mt-5 max-w-[40rem] text-xl leading-snug sm:text-2xl">{project.summary}</p>
+          {project.links.live || project.links.code ? (
+            <div className="mt-6 flex flex-wrap gap-3">
+              {project.links.live ? <ButtonLink href={project.links.live}>{t.project.live}</ButtonLink> : null}
+              {project.links.code ? (
+                <ButtonLink href={project.links.code} variant="ghost">
+                  {t.project.code}
+                </ButtonLink>
+              ) : null}
+            </div>
+          ) : null}
+        </header>
 
-          <GlassPanel className="mt-10 p-6 sm:p-8">
-            <dl className="grid gap-6 sm:grid-cols-2">
+        <div className="mt-10 grid gap-6 lg:mt-16 lg:grid-cols-12 lg:items-start lg:gap-x-8">
+          {/* the facts stay beside the write-up while it scrolls */}
+          <GlassPanel className="p-6 sm:p-8 lg:sticky lg:top-24 lg:col-span-4">
+            <dl className="grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
               <div>
                 <dt className="font-display text-lg font-semibold">{t.project.role}</dt>
                 <dd className="mt-1 text-slate">{project.role}</dd>
@@ -82,21 +84,23 @@ export default async function ProjectPage({ params }: PageProps<"/[locale]/proje
             </dl>
           </GlassPanel>
 
-          <GlassPanel as="article" className="mt-6 p-6 sm:p-8">
-            <MDXRemote source={project.body} components={mdxComponents} />
-          </GlassPanel>
+          <div className="lg:col-span-8">
+            <GlassPanel as="article" className="p-6 sm:p-10">
+              <MDXRemote source={project.body} components={mdxComponents} />
+            </GlassPanel>
 
-          <GlassPanel as="section" className="mt-6 p-6 sm:p-8">
-            <h2 className="mb-5 text-3xl font-semibold">{t.builtWith}</h2>
-            <ul className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
-              {stack.map((item) => (
-                <li key={item.name} className="border-t border-ink/10 pt-3">
-                  <p className="font-display text-lg font-semibold">{item.name}</p>
-                  {item.why ? <p className="text-slate">{item.why}</p> : null}
-                </li>
-              ))}
-            </ul>
-          </GlassPanel>
+            <GlassPanel as="section" className="mt-6 p-6 sm:p-10 lg:ml-16">
+              <h2 className="mb-5 text-3xl font-semibold">{t.builtWith}</h2>
+              <ul className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
+                {stack.map((item) => (
+                  <li key={item.name} className="border-t border-ink/10 pt-3">
+                    <p className="font-display text-lg font-semibold">{item.name}</p>
+                    {item.why ? <p className="text-slate">{item.why}</p> : null}
+                  </li>
+                ))}
+              </ul>
+            </GlassPanel>
+          </div>
         </div>
       </div>
     </main>

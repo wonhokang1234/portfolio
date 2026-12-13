@@ -81,3 +81,43 @@ test("cover images load, and no image on the page is broken", async ({ page }) =
   );
   expect(broken).toBe(0);
 });
+
+test("the orb rests in a project card's hole and takes its drop of colour", async ({ page }) => {
+  await page.goto("/");
+  test.skip(featured.length === 0, "no featured projects");
+  const item = page.locator("li[data-project]").first();
+  await expect(item).not.toHaveAttribute("data-absorbed", "");
+  await page.evaluate(() => {
+    document.documentElement.style.scrollBehavior = "auto";
+    const el = document.querySelector<HTMLElement>("li[data-project]")!;
+    const box = el.getBoundingClientRect();
+    window.scrollTo(0, window.scrollY + box.top + box.height / 2 - window.innerHeight / 2 + 4);
+  });
+  await expect(item).toHaveAttribute("data-absorbed", "");
+  expect(await page.evaluate(() => window.__orb?.dock === document.querySelector("li[data-project] [data-orb-dock]"))).toBe(true);
+  // the page's small marks take the colour on
+  await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue("--tint"))).toBe(first.accent);
+  // scrolling back gives the drop back
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(item).not.toHaveAttribute("data-absorbed", "");
+  expect(await page.evaluate(() => window.__orb?.dock)).toBeNull();
+});
+
+test("cards lean back as they arrive and lie flat in the middle of the screen", async ({ page }) => {
+  await page.goto("/");
+  test.skip(featured.length === 0, "no featured projects");
+  const lean = () =>
+    page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("li[data-project]")!).getPropertyValue("--va") || "0"));
+  await page.evaluate(() => {
+    document.documentElement.style.scrollBehavior = "auto";
+    const el = document.querySelector<HTMLElement>("li[data-project]")!;
+    window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - window.innerHeight + 40);
+  });
+  await expect.poll(lean).toBeGreaterThan(0.8);
+  await page.evaluate(() => {
+    const box = document.querySelector<HTMLElement>("li[data-project]")!.getBoundingClientRect();
+    window.scrollTo(0, window.scrollY + box.top + box.height / 2 - window.innerHeight / 2);
+  });
+  await expect.poll(lean).toBe(0);
+  expect(await page.locator("[data-project-card]").first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).isIdentity)).toBe(true);
+});

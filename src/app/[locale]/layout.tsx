@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Instrument_Sans, Noto_Sans_KR } from "next/font/google";
+import { IBM_Plex_Sans_KR, Mona_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 import { GlassLight } from "@/components/glass/GlassLight";
 import { getProfile } from "@/content/profile";
@@ -11,19 +11,17 @@ import { OrbLayer } from "@/orb/OrbLayer";
 import { SplashProvider } from "@/splash/SplashProvider";
 import "../globals.css";
 
-const display = Bricolage_Grotesque({
-  variable: "--font-bricolage",
+// One variable family for Latin. Its width axis gives the wide display cut and the regular reading cut.
+const latin = Mona_Sans({
+  variable: "--font-mona",
   subsets: ["latin"],
-  display: "swap",
-});
-const text = Instrument_Sans({
-  variable: "--font-instrument",
-  subsets: ["latin"],
+  axes: ["wdth"],
   display: "swap",
 });
 // Hangul for both roles. It is large, so the browser fetches only the slices a page uses.
-const korean = Noto_Sans_KR({
+const korean = IBM_Plex_Sans_KR({
   variable: "--font-korean",
+  weight: ["400", "500", "600"],
   display: "swap",
   preload: false,
 });
@@ -62,7 +60,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
       lang={locale}
       // lets Next.js jump to the top on page changes while in-page links still scroll smoothly
       data-scroll-behavior="smooth"
-      className={`${display.variable} ${text.variable} ${korean.variable} h-full antialiased`}
+      className={`${latin.variable} ${korean.variable} h-full antialiased`}
     >
       <body className="min-h-full">
         <a href="#main" className="skip-link">

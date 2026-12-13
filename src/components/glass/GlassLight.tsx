@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 
+const HOSTS = ".glass, .glass-light, .project-card";
+
 /**
  * Renders nothing. Tells each glass panel where the pointer is over it, so
  * the panel's sheen and rim light (see `.glass` in globals.css) follow the
@@ -17,12 +19,13 @@ export function GlassLight() {
     const apply = () => {
       frame = 0;
       if (!last || !(last.target instanceof Element)) return;
-      // a glass button inside a glass panel: both are under the pointer
-      for (let el = last.target.closest<HTMLElement>(".glass, .glass-light"); el; ) {
+      // a glass button inside a glass panel: both are under the pointer.
+      // A project card is a host: its glass is a masked child that reads these values from it.
+      for (let el = last.target.closest<HTMLElement>(HOSTS); el; ) {
         const box = el.getBoundingClientRect();
         el.style.setProperty("--mx", `${Math.round(last.clientX - box.left)}px`);
         el.style.setProperty("--my", `${Math.round(last.clientY - box.top)}px`);
-        el = el.parentElement?.closest<HTMLElement>(".glass, .glass-light") ?? null;
+        el = el.parentElement?.closest<HTMLElement>(HOSTS) ?? null;
       }
     };
 

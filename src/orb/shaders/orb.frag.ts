@@ -22,6 +22,7 @@ uniform float uWeights[4];
 uniform float uSatellites;
 uniform float uHighlight; // satellite index, or -1
 uniform vec2 uPointer;    // px, origin bottom-left
+uniform vec2 uVelocity;   // direction of travel, length 0..1
 uniform float uOpacity;
 uniform sampler2D uWake;   // pointer wake, premultiplied
 uniform float uWakeOpacity;
@@ -75,6 +76,14 @@ vec3 dropletPos(float seed) {
 }
 
 float body(vec3 p) {
+  // in motion the body draws out along its path and thins across it
+  float speed = min(length(uVelocity), 1.0);
+  if (speed > 0.001) {
+    vec2 dir = uVelocity / max(length(uVelocity), 0.001);
+    float along = dot(p.xy, dir);
+    vec2 across = p.xy - dir * along;
+    p.xy = dir * along / (1.0 + 0.38 * speed) + across * (1.0 + 0.14 * speed);
+  }
   float d = length(p) - 1.0;
   // slow surface movement, so it is never a perfect sphere
   d += 0.07 * sin(p.x * 2.1 + uTime * 0.7) * sin(p.y * 2.4 - uTime * 0.5) * sin(p.z * 1.8 + uTime * 0.6);
@@ -85,7 +94,8 @@ float body(vec3 p) {
   d += 0.09 * near * smoothstep(0.0, 0.6, p.z);
   d = smin(d, length(p - dropletPos(0.0)) - 0.2, 0.45);
   d = smin(d, length(p - dropletPos(1.0)) - 0.15, 0.4);
-  return d;
+  // the squeeze across the path steepens the field; scale it back so rays do not overshoot
+  return d / (1.0 + 0.14 * speed);
 }
 
 // x: distance, y: object id (0 body, 1..4 satellites)

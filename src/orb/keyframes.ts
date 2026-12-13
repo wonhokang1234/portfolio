@@ -3,14 +3,19 @@ import type { OrbState } from "./types";
 export const SECTION_IDS = ["hero", "about", "projects", "stack", "experience", "contact"] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
 
-/** One keyframe per home section, reached when that section is centred. */
+/**
+ * One keyframe per home section, reached when that section is centred. On
+ * wide screens most sections also give the orb a dock (see store.ts), which
+ * wins while it is on screen; these are where the orb is in between, and on
+ * screens too narrow for docks.
+ */
 const KEYFRAMES: ReadonlyArray<Pick<OrbState, "x" | "y" | "scale">> = [
-  { x: 0.72, y: 0.5, scale: 0.32 },
-  { x: 0.88, y: 0.5, scale: 0.14 },
-  { x: 0.9, y: 0.5, scale: 0.14 },
-  { x: 0.88, y: 0.5, scale: 0.16 },
-  { x: 0.88, y: 0.5, scale: 0.16 },
-  { x: 0.5, y: 0.5, scale: 0.36 },
+  { x: 0.76, y: 0.43, scale: 0.31 },
+  { x: 0.2, y: 0.5, scale: 0.22 },
+  { x: 0.5, y: 0.5, scale: 0.1 },
+  { x: 0.46, y: 0.5, scale: 0.12 },
+  { x: 0.84, y: 0.28, scale: 0.12 },
+  { x: 0.3, y: 0.6, scale: 0.34 },
 ];
 
 const LAST = KEYFRAMES.length - 1;
@@ -50,7 +55,7 @@ export const PROJECT_STATE: OrbState = {
 
 const NARROW = 768;
 /** Below this scale the orb is the small companion, not the hero or contact orb. */
-const COMPANION_MAX = 0.2;
+const COMPANION_MAX = 0.25;
 
 /**
  * On narrow screens there is no room beside the text, so the orb sits behind

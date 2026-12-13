@@ -13,6 +13,12 @@
   letter-spacing: 0;
 }
 
+/* a document, not a display: entry titles use the reading width and can wrap comfortably */
+.resume h3 {
+  font-stretch: 100%;
+  line-height: 1.3;
+}
+
 .resume .entry {
   break-inside: avoid;
 }
