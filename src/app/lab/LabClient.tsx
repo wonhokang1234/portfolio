@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { hexToRgb } from "@/orb/color";
 import { SECTION_IDS } from "@/orb/keyframes";
 import { orb } from "@/orb/store";
+import { useSplashNavigate } from "@/splash/SplashProvider";
 
 const DEFAULT_ACCENTS = ["#ff6b6b", "#ffb84d", "#4dd6a8", "#7a8cff"];
 
@@ -21,6 +22,7 @@ export function LabClient() {
     orb.wakeColor = wakeColor ? hexToRgb(wakeColor) : null;
   }, [p, view, accents, wakeColor]);
 
+  const splashNavigate = useSplashNavigate();
   const section = SECTION_IDS[Math.min(Math.round(p), SECTION_IDS.length - 1)];
 
   return (
@@ -87,6 +89,23 @@ export function LabClient() {
           <option value="project">Project page</option>
           <option value="hidden">Resume page (orb hidden)</option>
         </select>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        {accents.slice(0, 2).map((accent, i) => (
+          <a
+            key={i}
+            href="/lab/arrived"
+            data-testid="lab-card"
+            onClick={(event) => splashNavigate(event, "/lab/arrived", accent)}
+            onPointerEnter={() => setWakeColor(accent)}
+            onPointerLeave={() => setWakeColor(null)}
+            className="rounded-2xl border border-white/70 bg-white/55 p-5 shadow-lg backdrop-blur-xl"
+          >
+            <span className="mb-2 block h-2 w-10 rounded-full" style={{ background: accent }} />
+            Sample project {i + 1}
+          </a>
+        ))}
       </div>
 
       <div className="rounded-2xl border border-white/70 bg-white/55 p-5 shadow-lg backdrop-blur-xl">

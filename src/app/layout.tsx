@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { OrbLayer } from "@/orb/OrbLayer";
+import { SplashProvider } from "@/splash/SplashProvider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -26,7 +27,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full">
         <OrbLayer />
-        <div className="relative z-10 flex min-h-screen flex-col">{children}</div>
+        <SplashProvider>
+          <div className="relative z-10 flex min-h-screen flex-col">{children}</div>
+        </SplashProvider>
       </body>
     </html>
   );
