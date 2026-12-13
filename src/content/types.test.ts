@@ -5,6 +5,8 @@ const valid = {
   title: "A project",
   summary: "What it does in one line.",
   accent: "#336699",
+  start: "2025-08",
+  end: null,
   stack: [{ name: "Next.js", group: "frontend" }],
   role: "Solo developer",
   outcome: "Shipped.",
@@ -34,4 +36,10 @@ test("stack items must belong to a known group", () => {
 
 test("links must be real URLs", () => {
   expect(projectMetaSchema.safeParse({ ...valid, links: { live: "not a url" } }).success).toBe(false);
+});
+
+test("the start is a month, and the end is a month or null while it is still running", () => {
+  expect(projectMetaSchema.safeParse({ ...valid, start: "2025" }).success).toBe(false);
+  expect(projectMetaSchema.safeParse({ ...valid, end: "2026-01" }).success).toBe(true);
+  expect(projectMetaSchema.safeParse({ ...valid, end: "now" }).success).toBe(false);
 });

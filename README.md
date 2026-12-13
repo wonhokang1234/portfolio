@@ -1,6 +1,6 @@
 # Portfolio
 
-Personal portfolio and resume site. A liquid glass orb follows the visitor down the page, takes on the colour of each project it passes, and gains a satellite for each area of the stack.
+Personal portfolio and resume site. One dark page of text with a glass bubble beside it. The bubble takes on a project's colour when you point at the project, and that colour carries over to the project's page.
 
 Built with Next.js (App Router), TypeScript, Tailwind CSS, GSAP and three.js.
 
@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The orb test page is at http://localhost:3000/lab (development only).
+Open http://localhost:3000. The bubble test page is at http://localhost:3000/lab (development only).
 
 ## Checks
 
@@ -29,9 +29,11 @@ Add one file to `content/projects/en/` and `content/projects/ko/`, named for the
 ---
 title: "Project name"
 summary: "One line, 140 characters or fewer."
-accent: "#4dd6a8"
+accent: "#8fb0ff"
+start: "2025-08"
+end: null
 stack:
-  - { name: "FastAPI", group: backend, why: "Why it was the right tool." }
+  - { name: "FastAPI", group: backend }
 role: "What you did."
 outcome: "What changed, with numbers if you have them."
 links: { live: "https://example.com", code: "https://github.com/you/repo" }
@@ -41,14 +43,15 @@ order: 1
 sample: false
 ---
 
-## The problem
-
-The write-up, in Markdown. Use `<Diagram src="/projects/arch.png" alt="..." caption="..." />` for diagrams.
+- **Three to five bullets.** Mark the **words that matter** in bold and the *figures* in italics.
 ```
 
+- `start` and `end` are months (`"2025-08"`). `end: null` means it is still running.
 - `group` is one of `frontend`, `backend`, `ai`, `infra`.
-- `accent` colours the orb, the mouse trail and the click splash for that project.
-- `featured` projects appear on the home page. The orb absorbs the colours of the first four.
+- `accent` colours the bubble, the mouse trail, the click splash and the figures in the write-up. The site keeps to two: `#8fb0ff` and `#ffb86b`.
+- `featured` projects appear on the home page.
+- The write-up is bullets only, five at most. The tests fail on paragraphs.
+- Each project also has a structure diagram in `src/content/diagrams.ts`, written once with both languages side by side.
 - `cover` and both `links` are optional. Images go in `public/`.
 - A file with a missing or invalid field fails the build and names the field.
 
@@ -76,10 +79,11 @@ The site is static and deploys to Vercel with no configuration: import the GitHu
 
 ## Where things are
 
-- `src/orb/`: the orb. `keyframes.ts` decides what it looks like at each scroll position, `OrbCanvas.tsx` and `shaders/` draw it, `CssOrb.tsx` is the fallback without WebGL.
+- `src/orb/`: the bubble. `keyframes.ts` decides where it sits, `OrbCanvas.tsx` and `shaders/` draw it, `CssOrb.tsx` is the fallback without WebGL.
 - `src/splash/`: the colour wash when a project is opened.
 - `src/components/home/`: the home page sections.
-- `src/app/globals.css`: colours, glass and type tokens.
+- `src/components/Flow.tsx` and `src/content/diagrams.ts`: the structure diagrams on project pages.
+- `src/app/globals.css`: the colours and every custom style.
 - `docs/superpowers/`: the design and the build plan.
 
 ## Languages

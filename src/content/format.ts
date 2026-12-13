@@ -20,3 +20,12 @@ export function formatRange(start: string | null, end: string | null, locale: Lo
   if (!start) return last;
   return `${formatDate(start, locale)} ${locale === "ko" ? "~" : "to"} ${last}`;
 }
+
+/**
+ * The short form for a list: "Since Jun 2026" (or "2026.06 ~") while it is
+ * still running, and the full range once it has ended.
+ */
+export function formatSince(start: string, end: string | null, locale: Locale): string {
+  if (end) return formatRange(start, end, locale);
+  return locale === "ko" ? `${formatDate(start, locale)} ~` : `Since ${formatDate(start, locale)}`;
+}

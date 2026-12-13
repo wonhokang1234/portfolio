@@ -1,7 +1,9 @@
 ---
 title: "YouSlot"
-summary: "A consumer platform where people describe a slot game in chat and get a playable game to edit and publish."
-accent: "#ff6b6b"
+summary: "Describe a slot game in chat, get a playable one, then edit and publish it."
+accent: "#ffb86b"
+start: "2026-06"
+end: null
 stack:
   - { name: "TypeScript", group: frontend }
   - { name: "React", group: frontend }
@@ -12,25 +14,15 @@ stack:
   - { name: "Redis", group: backend }
   - { name: "ElevenLabs", group: ai }
   - { name: "AWS S3", group: infra }
-role: "Web development lead since June 2026, across four repositories."
-outcome: "A chat message becomes a playable, publishable slot game. The contracts between services are fixed in 28 architecture decision records."
+role: "Web lead, across four repositories."
+outcome: "A chat message becomes a slot game people can play and publish."
 links: {}
 featured: true
 order: 1
 sample: false
 ---
 
-## What it is
-
-YouSlot is a consumer subscription platform from GameSpring. A user describes a slot game in chat and receives a playable game they can edit and publish. Text, image, sound and math generation each run as a separate service, and the web app ties them together.
-
-## What I built
-
-- The chat-based creation flow. Users pick from AI-proposed concepts, symbols and poster art in inline cards. I designed the state model so every card survives a reload and every failure offers a retry.
-- The in-editor AI assistant. It edits a live slot through a versioned tool catalog, kept in sync with the LLM service by hashes checked at build time. It takes web search, reference images and file attachments in chat.
-- AI sound generation (music and effects backed by ElevenLabs) and AI image redraw with multiple reference images, both integrated into the editor.
-- The creator and account layer across four repositories: Google and email sign-in, follows, comments, daily rankings, levels, coins and server-side credits, plus an admin console with access control and an audit log.
-
-## How it holds together
-
-I am the primary author of the shared database library and of 28 architecture decision records that fix the contracts between services. I also added a two-tier test suite, browser QA harnesses and a remote translation runtime.
+- **Chat to game.** People pick from AI-proposed concepts, symbols and poster art in inline cards. Every card **survives a reload**, and every failure offers a retry.
+- **An assistant that edits the running game.** It works through a **versioned tool catalog** and a patch schema. A **build-time hash check** catches contract drift with the LLM service before deploy.
+- **Accounts and economy.** Google and email sign-in, coins, **server-side credits** and daily rankings, on NestJS and a shared TypeORM library I am the primary author of.
+- **Launch quality.** A two-tier test suite and a browser QA harness fixed about *20* back-button and login bugs before launch. *28* decision records fix the contracts between services.

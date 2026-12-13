@@ -2,120 +2,104 @@
 
 import { useEffect, useState } from "react";
 import { hexToRgb } from "@/orb/color";
-import { SECTION_IDS } from "@/orb/keyframes";
 import { orb } from "@/orb/store";
 import { useSplashNavigate } from "@/splash/SplashProvider";
 
-const DEFAULT_ACCENTS = ["#ff6b6b", "#ffb84d", "#4dd6a8", "#7a8cff"];
+/** The site's two project colours. */
+const COLOURS = ["#8fb0ff", "#ffb86b"];
 
 export function LabClient() {
   const [p, setP] = useState(0);
   const [view, setView] = useState<"home" | "project" | "hidden">("home");
-  const [accents, setAccents] = useState(DEFAULT_ACCENTS);
-  const [wakeColor, setWakeColor] = useState<string | null>(null);
+  const [colours, setColours] = useState(COLOURS);
+  const [held, setHeld] = useState<string | null>(null);
 
   useEffect(() => {
     orb.view = view;
     orb.p = p;
-    orb.accents = accents.map(hexToRgb);
-    orb.tint = hexToRgb(accents[0]);
-    orb.wakeColor = wakeColor ? hexToRgb(wakeColor) : null;
-  }, [p, view, accents, wakeColor]);
+    orb.tint = hexToRgb(colours[0]);
+    orb.wakeColor = held ? hexToRgb(held) : null;
+  }, [p, view, colours, held]);
 
   const splashNavigate = useSplashNavigate();
-  const section = SECTION_IDS[Math.min(Math.round(p), SECTION_IDS.length - 1)];
 
   return (
-    <main id="main" tabIndex={-1} className="mx-auto flex min-h-screen max-w-xl flex-col gap-6 px-6 py-10">
-      <h1 className="text-2xl font-semibold">Orb lab</h1>
+    <main id="main" tabIndex={-1} className="page flex min-h-screen flex-col gap-8 pb-10 pt-24">
+      <h1 className="text-2xl font-medium">Bubble lab</h1>
 
-      <div className="rounded-2xl border border-white/70 bg-white/55 p-5 shadow-lg backdrop-blur-xl">
-        <label className="block text-sm font-medium" htmlFor="lab-p">
-          Scroll position: {p.toFixed(2)} ({section})
-        </label>
-        <input
-          id="lab-p"
-          type="range"
-          min={0}
-          max={5}
-          step={0.01}
-          value={p}
-          onChange={(event) => setP(Number(event.target.value))}
-          className="mt-2 w-full"
-        />
+      <div className="grid max-w-md gap-5">
+        <div>
+          <label className="block text-slate" htmlFor="lab-p">
+            First screen scrolled away: {p.toFixed(2)}
+          </label>
+          <input
+            id="lab-p"
+            type="range"
+            min={0}
+            max={1}
+            step={0.01}
+            value={p}
+            onChange={(event) => setP(Number(event.target.value))}
+            className="mt-2 w-full"
+          />
+        </div>
 
-        <fieldset className="mt-4 flex items-center gap-3">
-          <legend className="text-sm font-medium">Project colours</legend>
-          {accents.map((accent, i) => (
+        <fieldset className="flex items-center gap-3">
+          <legend className="text-slate">Project colours</legend>
+          {colours.map((colour, i) => (
             <input
               key={i}
               type="color"
               aria-label={`Project colour ${i + 1}`}
-              value={accent}
-              onChange={(event) => setAccents(accents.map((a, j) => (j === i ? event.target.value : a)))}
+              value={colour}
+              onChange={(event) => setColours(colours.map((c, j) => (j === i ? event.target.value : c)))}
             />
           ))}
         </fieldset>
 
-        <div className="mt-4 flex items-center gap-3 text-sm">
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={wakeColor === null}
-              onChange={(event) => setWakeColor(event.target.checked ? null : "#ff6b6b")}
-            />
-            Mouse trail uses the orb&apos;s colours
+        <div>
+          <label className="block text-slate" htmlFor="lab-view">
+            Page type
           </label>
-          {wakeColor !== null && (
-            <input
-              type="color"
-              aria-label="Mouse trail colour"
-              value={wakeColor}
-              onChange={(event) => setWakeColor(event.target.value)}
-            />
-          )}
-        </div>
-
-        <label className="mt-4 block text-sm font-medium" htmlFor="lab-view">
-          Page type
-        </label>
-        <select
-          id="lab-view"
-          value={view}
-          onChange={(event) => setView(event.target.value as typeof view)}
-          className="mt-1 rounded border border-black/20 bg-white/80 px-2 py-1"
-        >
-          <option value="home">Home page</option>
-          <option value="project">Project page</option>
-          <option value="hidden">Resume page (orb hidden)</option>
-        </select>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        {accents.slice(0, 2).map((accent, i) => (
-          // a plain anchor on purpose: the splash has to work on links it did not render
-          // eslint-disable-next-line @next/next/no-html-link-for-pages
-          <a
-            key={i}
-            href="/en/lab/arrived"
-            data-testid="lab-card"
-            onClick={(event) => splashNavigate(event, "/en/lab/arrived", accent)}
-            onPointerEnter={() => setWakeColor(accent)}
-            onPointerLeave={() => setWakeColor(null)}
-            className="rounded-2xl border border-white/70 bg-white/55 p-5 shadow-lg backdrop-blur-xl"
+          <select
+            id="lab-view"
+            value={view}
+            onChange={(event) => setView(event.target.value as typeof view)}
+            className="mt-1 rounded border border-line bg-mist px-2 py-1"
           >
-            <span className="mb-2 block h-2 w-10 rounded-full" style={{ background: accent }} />
-            Sample project {i + 1}
-          </a>
-        ))}
+            <option value="home">Home page</option>
+            <option value="project">Project page</option>
+            <option value="hidden">Resume page (bubble hidden)</option>
+          </select>
+        </div>
       </div>
 
-      <div className="rounded-2xl border border-white/70 bg-white/55 p-5 shadow-lg backdrop-blur-xl">
-        <p data-testid="lab-sample-text" className="leading-relaxed text-slate-800">
-          Sample text on a glass panel. Drag the slider to move the orb through the page and check
-          that this paragraph stays easy to read whatever sits behind it.
-        </p>
-      </div>
+      <ul className="max-w-md">
+        {colours.map((colour, i) => (
+          <li key={i}>
+            {/* a plain anchor on purpose: the splash has to work on links it did not render */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a
+              href="/en/lab/arrived"
+              data-testid="lab-card"
+              onClick={(event) => splashNavigate(event, "/en/lab/arrived", colour)}
+              onPointerEnter={() => setHeld(colour)}
+              onPointerLeave={() => setHeld(null)}
+              className="project-row"
+              style={{ "--accent": colour } as React.CSSProperties}
+            >
+              <h3>Sample project {i + 1}</h3>
+              <span className="when">Since Jan 2026</span>
+              <p>Point at this row to lend the bubble its colour. Click to splash.</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <p data-testid="lab-sample-text" className="max-w-md text-slate">
+        Sample text. Drag the slider to move the bubble and check that this paragraph stays easy to
+        read whatever sits behind it.
+      </p>
     </main>
   );
 }

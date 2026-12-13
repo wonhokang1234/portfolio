@@ -1,0 +1,23 @@
+---
+title: "AWS monitoring and team tools"
+summary: "A monitoring service that replaced a daily manual log, and shared Claude Code plugins for the team."
+accent: "#ffb86b"
+start: "2025-07"
+end: null
+stack:
+  - { name: "React", group: frontend }
+  - { name: "TypeScript", group: backend }
+  - { name: "Node.js", group: backend }
+  - { name: "Claude Code", group: ai }
+  - { name: "CloudWatch", group: infra }
+role: "Designed, built and run by me."
+outcome: "Replaced 15 to 30 minutes of manual logging a day for each engineer."
+links: {}
+featured: true
+order: 5
+sample: false
+---
+
+- **One service, eight sources.** CloudWatch metrics from CloudFront, Aurora, ElastiCache, ELB, EC2 and more, collected in one place with a **React dashboard**.
+- **Alerts that say why.** Threshold alerts go to Google Chat split into **status and likely cause**, with duplicates suppressed.
+- **Shared tooling.** A **Claude Code plugin marketplace** for the team: an app-frame skill, a headless checker and a session-start hook.

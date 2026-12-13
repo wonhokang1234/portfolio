@@ -18,12 +18,13 @@ const damp = (from: number, to: number, rate: number, dt: number) =>
   to + (from - to) * Math.exp(-rate * dt);
 
 const RATE = 6;
-/** A docked orb is held by something that scrolls, so it follows much more closely. */
-const DOCK_RATE = 16;
 /** Speed, in orb radii per second, at which the body is fully stretched. */
 const STRETCH_AT = 9;
 /** How far the orb leans toward the pointer, as a fraction of the viewport. */
 const LEAN = 0.03;
+
+/** The second light on the glass: the site's warm accent (--warm). */
+const WARM: RGB = [1, 0xb8 / 255, 0x6b / 255];
 
 function makeUniforms() {
   return {
@@ -31,13 +32,9 @@ function makeUniforms() {
     uTime: { value: 0 },
     uCenter: { value: new THREE.Vector2() },
     uRadius: { value: 1 },
-    uBase: { value: new THREE.Vector3(...BASE_COLOR) },
-    uAccents: {
-      value: [0, 1, 2, 3].map(() => new THREE.Vector3(...BASE_COLOR)),
-    },
-    uWeights: { value: [0, 0, 0, 0] },
-    uSatellites: { value: 0 },
-    uHighlight: { value: -1 },
+    uTint: { value: new THREE.Vector3(...BASE_COLOR) },
+    uStrength: { value: 0 },
+    uWarm: { value: new THREE.Vector3(...WARM) },
     uPointer: { value: new THREE.Vector2(-1e5, -1e5) },
     uVelocity: { value: new THREE.Vector2() },
     uOpacity: { value: 0 },
@@ -96,21 +93,6 @@ function makeWake(gl: THREE.WebGLRenderer) {
   };
 }
 
-/** The orb's overall colour right now: the base with each absorbed colour mixed in. */
-function mixedColor(accents: THREE.Vector3[], weights: number[]): RGB {
-  const out: RGB = [...BASE_COLOR];
-  for (let i = 0; i < 4; i++) {
-    const k = weights[i] * 0.5;
-    out[0] += (accents[i].x - out[0]) * k;
-    out[1] += (accents[i].y - out[1]) * k;
-    out[2] += (accents[i].z - out[2]) * k;
-  }
-  // deepen it a little: a pale wash would not show on the pale page
-  const luma = 0.299 * out[0] + 0.587 * out[1] + 0.114 * out[2];
-  for (let c = 0; c < 3; c++) out[c] = Math.min(1, Math.max(0, luma + (out[c] - luma) * 1.7 - 0.08));
-  return out;
-}
-
 function OrbQuad() {
   const material = useRef<THREE.ShaderMaterial>(null);
   const size = useThree((three) => three.size);
@@ -121,7 +103,6 @@ function OrbQuad() {
     y: number;
     scale: number;
     opacity: number;
-    satellites: number;
   } | null>(null);
   const pointer = useRef<{ x: number; y: number } | null>(null);
   // where the pointer was when the wake was last stamped
@@ -159,16 +140,13 @@ function OrbQuad() {
       y: state.y,
       scale: state.scale,
       opacity: 0,
-      satellites: state.satellites,
     });
-    const rate = target.docked ? DOCK_RATE : RATE;
     const beforeX = d.x;
     const beforeY = d.y;
-    d.x = damp(d.x, state.x, rate, dt);
-    d.y = damp(d.y, state.y, rate, dt);
+    d.x = damp(d.x, state.x, RATE, dt);
+    d.y = damp(d.y, state.y, RATE, dt);
     d.scale = damp(d.scale, state.scale, RATE, dt);
     d.opacity = damp(d.opacity, target.opacity, RATE, dt);
-    d.satellites = damp(d.satellites, state.satellites, RATE, dt);
 
     const ratio = gl.getPixelRatio();
     const w = size.width * ratio;
@@ -202,8 +180,14 @@ function OrbQuad() {
     uniforms.uCenter.value.set(cx * w, h - cy * h);
     uniforms.uRadius.value = d.scale * Math.min(w, h);
     uniforms.uOpacity.value = d.opacity;
-    uniforms.uSatellites.value = d.satellites;
-    uniforms.uHighlight.value = orb.highlightGroup ?? -1;
+    // the colour inside the glass eases from one project's to the next
+    const tint = uniforms.uTint.value as THREE.Vector3;
+    tint.set(
+      damp(tint.x, target.tint[0], RATE, dt),
+      damp(tint.y, target.tint[1], RATE, dt),
+      damp(tint.z, target.tint[2], RATE, dt),
+    );
+    uniforms.uStrength.value = damp(uniforms.uStrength.value, target.strength, RATE, dt);
 
     const w4 = wake.current;
     if (w4) {
@@ -225,9 +209,8 @@ function OrbQuad() {
         u.uTo.value.set(now.x / size.width, 1 - now.y / size.height);
         stamped.current = { ...now };
       }
-      // with no colour set, the wake takes the orb's own current colour
-      const tint = orb.wakeColor ?? mixedColor(uniforms.uAccents.value, uniforms.uWeights.value);
-      u.uColor.value.set(tint[0], tint[1], tint[2]);
+      // the trail is the colour the glass holds right now
+      u.uColor.value.copy(tint);
       u.uStrength.value = strength;
       u.uDecay.value = decayFactor(dt);
       u.uAspect.value = size.width / size.height;
@@ -239,21 +222,6 @@ function OrbQuad() {
       [w4.read, w4.write] = [w4.write, w4.read];
       uniforms.uWake.value = w4.read.texture;
       uniforms.uWakeOpacity.value = orb.view === "hidden" ? 0 : 1;
-    }
-
-    const accents = uniforms.uAccents.value as THREE.Vector3[];
-    const weights = uniforms.uWeights.value as number[];
-    for (let i = 0; i < 4; i++) {
-      const accent = target.accents[i];
-      const goal = accent ? state.weights[i] : 0;
-      weights[i] = damp(weights[i], goal, RATE, dt);
-      if (accent) {
-        accents[i].set(
-          damp(accents[i].x, accent[0], RATE, dt),
-          damp(accents[i].y, accent[1], RATE, dt),
-          damp(accents[i].z, accent[2], RATE, dt),
-        );
-      }
     }
   });
 

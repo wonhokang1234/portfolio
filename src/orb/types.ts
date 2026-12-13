@@ -9,8 +9,4 @@ export interface OrbState {
   y: number;
   /** Radius as a fraction of the shorter viewport side. */
   scale: number;
-  /** How much of each absorbed colour is showing, 0..1. */
-  weights: [number, number, number, number];
-  /** 0..4, fractional while one is appearing. */
-  satellites: number;
 }

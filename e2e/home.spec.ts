@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { featured, first, profile } from "./content";
+import { featured, first, hexToRgb, profile } from "./content";
 
 const headings = ["About", "Projects", "Stack", "Experience", "Contact"];
 
@@ -33,19 +33,22 @@ test("the Projects link in the navigation brings the projects into view", async 
   await expect(page.locator("#projects")).toBeInViewport();
 });
 
-test("scrolling drives the orb from the hero to the contact section", async ({ page }) => {
+test("scrolling does one thing to the bubble: it shrinks into the margin as the first screen leaves", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("[data-orb-mode]")).toHaveCount(1);
   expect(await page.evaluate(() => window.__orb?.p)).toBe(0);
-  // jumping straight to a section gives the same orb as scrolling there
+  // jumping straight to a place gives the same bubble as scrolling there
   await page.evaluate(() => {
     document.documentElement.style.scrollBehavior = "auto";
-    window.scrollTo(0, document.getElementById("about")!.offsetTop);
+    window.scrollTo(0, document.getElementById("hero")!.offsetHeight / 2);
   });
-  await expect.poll(() => page.evaluate(() => window.__orb?.p ?? -1)).toBeGreaterThan(0.4);
-  expect(await page.evaluate(() => window.__orb?.p ?? 9)).toBeLessThan(1.6);
+  await expect.poll(() => page.evaluate(() => window.__orb?.p ?? -1)).toBeCloseTo(0.5, 1);
+  await page.evaluate(() => window.scrollTo(0, document.getElementById("projects")!.offsetTop));
+  await expect.poll(() => page.evaluate(() => window.__orb?.p)).toBe(1);
+  // and nothing after that
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await expect.poll(() => page.evaluate(() => window.__orb?.p)).toBe(5);
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => window.__orb?.p)).toBe(1);
 });
 
 test.describe("on a 360px wide phone", () => {
@@ -82,42 +85,25 @@ test("cover images load, and no image on the page is broken", async ({ page }) =
   expect(broken).toBe(0);
 });
 
-test("the orb rests in a project card's hole and takes its drop of colour", async ({ page }) => {
+test("pointing at a project lends the bubble its colour, and leaving takes it back", async ({ page }) => {
   await page.goto("/");
   test.skip(featured.length === 0, "no featured projects");
-  const item = page.locator("li[data-project]").first();
-  await expect(item).not.toHaveAttribute("data-absorbed", "");
-  await page.evaluate(() => {
-    document.documentElement.style.scrollBehavior = "auto";
-    const el = document.querySelector<HTMLElement>("li[data-project]")!;
-    const box = el.getBoundingClientRect();
-    window.scrollTo(0, window.scrollY + box.top + box.height / 2 - window.innerHeight / 2 + 4);
-  });
-  await expect(item).toHaveAttribute("data-absorbed", "");
-  expect(await page.evaluate(() => window.__orb?.dock === document.querySelector("li[data-project] [data-orb-dock]"))).toBe(true);
-  // the page's small marks take the colour on
-  await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue("--tint"))).toBe(first.accent);
-  // scrolling back gives the drop back
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await expect(item).not.toHaveAttribute("data-absorbed", "");
-  expect(await page.evaluate(() => window.__orb?.dock)).toBeNull();
+  expect(await page.evaluate(() => window.__orb?.wakeColor)).toBeNull();
+  const row = page.locator("[data-project-card]").first();
+  await row.scrollIntoViewIfNeeded();
+  await row.hover();
+  expect(await page.evaluate(() => window.__orb?.wakeColor)).toEqual(hexToRgb(first.accent));
+  await page.getByRole("heading", { level: 2, name: "Projects" }).hover();
+  expect(await page.evaluate(() => window.__orb?.wakeColor)).toBeNull();
 });
 
-test("cards lean back as they arrive and lie flat in the middle of the screen", async ({ page }) => {
+test("a project is one row: its name, when, and one line", async ({ page }) => {
   await page.goto("/");
   test.skip(featured.length === 0, "no featured projects");
-  const lean = () =>
-    page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("li[data-project]")!).getPropertyValue("--va") || "0"));
-  await page.evaluate(() => {
-    document.documentElement.style.scrollBehavior = "auto";
-    const el = document.querySelector<HTMLElement>("li[data-project]")!;
-    window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - window.innerHeight + 40);
-  });
-  await expect.poll(lean).toBeGreaterThan(0.8);
-  await page.evaluate(() => {
-    const box = document.querySelector<HTMLElement>("li[data-project]")!.getBoundingClientRect();
-    window.scrollTo(0, window.scrollY + box.top + box.height / 2 - window.innerHeight / 2);
-  });
-  await expect.poll(lean).toBe(0);
-  expect(await page.locator("[data-project-card]").first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).isIdentity)).toBe(true);
+  const row = page.locator("[data-project-card]").first();
+  await expect(row.getByRole("heading", { level: 3 })).toHaveText(first.title);
+  await expect(row).toContainText(first.summary);
+  // no tags, no pictures, no panel behind it
+  await expect(row.locator("li, img")).toHaveCount(0);
+  expect((await row.boundingBox())!.height).toBeLessThan(140);
 });

@@ -163,3 +163,16 @@ Requested by Wonho after the first build. This replaces "English only" above.
 - A first visit to an address without a language is sent to Korean when the visitor's country is South Korea and to English otherwise. Only the country is used, and it is not stored. A language the visitor picks with the switch wins from then on.
 - Left off the public site on purpose: phone number, relocation and visa status, military service. They are on the CVs and can be added to `src/content/profile.ts` if wanted.
 - The link preview image is in English for both languages.
+
+## Change on 2026-12-13: dark, minimal rework
+
+Wonho rejected the light, glass-panel design as too light, too colourful, too card-heavy, too busy on scroll and too wordy. This replaces the visual sections above where they disagree.
+
+- One dark gray page (`#131415`), off-white text, gray secondary text. Two colours only: blue `#8fb0ff` (links, focus, the bubble) and amber `#ffb86b` (handwritten notes). Each project uses one of the two.
+- No cards, glass panels, tags or shadows. Every section is a quiet label and a text column about 36rem wide on the left. The right side is left empty for the bubble.
+- The orb is now a clear glass bubble. Scrolling does one thing to it: as the first screen leaves it shrinks into the right margin (on narrow screens it fades out). No docking, no card lean, no parallax, no satellites.
+- Pointing at a project row lends the bubble and the mouse trail that project's colour. Clicking still spreads a wash of it, now dim and dark.
+- Project pages are a facts list (role, dates, stack, outcome), three to five bullets with key words in white and figures in the project colour, and a structure diagram drawn from the career description (경력 기술서). Margin notes on the diagrams and one note beside the bubble are in handwriting.
+- The combined internal-tools project is split into the data assistant and the monitoring and team tools, so there are five projects.
+- References looked at for restraint: paco.me, emilkowal.ski, brittanychiang.com, linear.app/method.
+

@@ -1,0 +1,23 @@
+---
+title: "AWS 모니터링 서비스 · 팀 공용 개발 도구"
+summary: "매일 하던 수작업 기록을 대체한 모니터링 서비스와 팀 공용 Claude Code 플러그인."
+accent: "#ffb86b"
+start: "2025-07"
+end: null
+stack:
+  - { name: "React", group: frontend }
+  - { name: "TypeScript", group: backend }
+  - { name: "Node.js", group: backend }
+  - { name: "Claude Code", group: ai }
+  - { name: "CloudWatch", group: infra }
+role: "설계, 개발, 운영."
+outcome: "엔지니어 1인당 하루 15~30분의 수작업 기록을 대체했습니다."
+links: {}
+featured: true
+order: 5
+sample: false
+---
+
+- **서비스 하나에 소스 8개.** CloudFront, Aurora, ElastiCache, ELB, EC2 등의 CloudWatch 지표를 한곳에 모으고 **React 대시보드**로 보여 줍니다.
+- **이유를 알려 주는 알림.** 임계치 알림을 **상태와 추정 원인**으로 나눠 Google Chat으로 보내고, 중복 알림은 억제합니다.
+- **팀 공용 도구.** 팀을 위한 **Claude Code 플러그인 마켓플레이스**를 만들었습니다. app-frame 스킬, 헤드리스 체커, 세션 시작 훅이 들어 있습니다.

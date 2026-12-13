@@ -44,17 +44,6 @@ test("the skip link jumps past the navigation", async ({ page }) => {
   expect(where).toEqual({ inNav: false, inMain: true });
 });
 
-test("a glass panel lights up under the pointer", async ({ page }) => {
-  await page.goto("/");
-  // on a wide screen the about text sits on the page itself, so the experience slab is the first lit panel
-  const panel = page.locator("#experience .glass").first();
-  await panel.scrollIntoViewIfNeeded();
-  await panel.hover();
-  await expect
-    .poll(() => panel.evaluate((el) => parseFloat(getComputedStyle(el, "::before").getPropertyValue("--lit"))))
-    .toBeGreaterThan(0.95);
-});
-
 test("the navigation marks the section on screen, and nothing at the top of the page", async ({ page }) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main" });
@@ -69,13 +58,6 @@ test("the navigation marks the section on screen, and nothing at the top of the 
     await expect(nav.locator("[aria-current=location]")).toHaveText(name);
   }
   await expect(page.locator("[data-nav]")).not.toHaveAttribute("data-top", "");
-  // the bead sits on the marked link
-  const bead = page.locator("[data-nav-bead]");
-  await expect(bead).toHaveAttribute("data-on", "");
-  const edges = await bead.evaluate((el) => [parseFloat(getComputedStyle(el).getPropertyValue("--nav-l")), parseFloat(getComputedStyle(el).getPropertyValue("--nav-r"))]);
-  const link = await nav.locator("[aria-current=location]").evaluate((el: HTMLElement) => [el.offsetLeft, el.offsetLeft + el.offsetWidth]);
-  await expect.poll(() => bead.evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue("--nav-r")))).toBeCloseTo(link[1], 0);
-  expect(edges[0]).toBeLessThan(edges[1] + 1);
 });
 
 test("a project page marks Projects in the navigation", async ({ page }) => {
@@ -96,16 +78,36 @@ test("the navigation offers the other language and shows the current one", async
 test.describe("on a 360px wide phone", () => {
   test.use({ viewport: { width: 360, height: 740 }, hasTouch: true });
 
-  test("every section link is on screen, in a dock at the bottom", async ({ page }) => {
+  test("the bar keeps the name, the language and the resume, and fits", async ({ page }) => {
     for (const path of ["/en", "/ko"]) {
       await page.goto(path);
-      const links = page.locator("[data-nav-link]");
-      await expect(links).toHaveCount(5);
-      for (const link of await links.all()) {
+      const bar = page.locator("[data-nav] nav");
+      for (const link of await bar.locator("a:visible").all()) {
         await expect(link).toBeInViewport({ ratio: 1 });
-        const box = (await link.boundingBox())!;
-        expect(box.y, path).toBeGreaterThan(370);
       }
+      await expect(bar.locator("[data-language-switch]")).toBeVisible();
+      await expect(bar.locator('a[href$="/resume"]')).toBeVisible();
+      // the page is one short column, so the section links step aside
+      await expect(bar.locator("[data-nav-link]").first()).toBeHidden();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(360);
     }
   });
+});
+
+test("the page is dark, and uses the bubble's blue for the current place", async ({ page }) => {
+  await page.goto("/");
+  const lightness = (colour: string) => {
+    const [r, g, b] = colour.match(/[\d.]+/g)!.map(Number);
+    return (r + g + b) / 3;
+  };
+  expect(lightness(await page.evaluate(() => getComputedStyle(document.body).backgroundColor))).toBeLessThan(40);
+  expect(lightness(await page.evaluate(() => getComputedStyle(document.body).color))).toBeGreaterThan(200);
+  // nothing on the page is a card: no shadows, no blurred glass panels
+  const boxed = await page.evaluate(() =>
+    Array.from(document.querySelectorAll<HTMLElement>("#main *")).filter((el) => {
+      const style = getComputedStyle(el);
+      return style.boxShadow !== "none" || style.backdropFilter !== "none";
+    }).length,
+  );
+  expect(boxed).toBe(0);
 });

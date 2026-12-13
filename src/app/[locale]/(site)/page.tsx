@@ -14,7 +14,7 @@ import type { Project, ProjectMeta } from "@/content/types";
 import { getDictionary } from "@/i18n/dictionary";
 import { isLocale } from "@/i18n/locale";
 
-/** Cards only need the summary fields, so the write-up is not sent to the browser. */
+/** Rows only need the summary fields, so the write-up is not sent to the browser. */
 function toMeta(project: Project): ProjectMeta {
   const meta: Partial<Project> = { ...project };
   delete meta.body;
@@ -27,17 +27,15 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const t = getDictionary(locale);
   const profile = getProfile(locale);
   const projects = getFeaturedProjects(locale).map(toMeta);
-  // the orb absorbs the colours of the first four featured projects
-  const accents = projects.slice(0, 4).map((project) => project.accent);
 
   return (
     <main id="main" tabIndex={-1}>
-      <HomeScroll accents={accents} />
+      <HomeScroll />
       <Hero profile={profile} locale={locale} t={t.hero} />
       <About profile={profile} title={t.sections.about} />
-      <Projects projects={projects} locale={locale} title={t.sections.projects} builtWith={t.builtWith} />
-      <Stack groups={getStackGroups(locale)} accents={accents} title={t.sections.stack} />
-      <Experience entries={getExperience(locale)} locale={locale} title={t.sections.experience} educationLabel={t.education} />
+      <Projects projects={projects} locale={locale} title={t.sections.projects} />
+      <Stack groups={getStackGroups(locale)} title={t.sections.stack} />
+      <Experience entries={getExperience(locale)} locale={locale} title={t.sections.experience} />
       <Contact
         profile={profile}
         locale={locale}

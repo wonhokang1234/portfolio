@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans_KR, Mona_Sans } from "next/font/google";
+import { Caveat, IBM_Plex_Sans_KR, Mona_Sans, Nanum_Pen_Script } from "next/font/google";
 import { notFound } from "next/navigation";
-import { GlassLight } from "@/components/glass/GlassLight";
 import { getProfile } from "@/content/profile";
 import { sampleContentFiles } from "@/content/sample";
 import { resolveSiteUrl } from "@/content/site";
@@ -11,17 +10,33 @@ import { OrbLayer } from "@/orb/OrbLayer";
 import { SplashProvider } from "@/splash/SplashProvider";
 import "../globals.css";
 
-// One variable family for Latin. Its width axis gives the wide display cut and the regular reading cut.
+// One family for Latin text, at its regular width.
 const latin = Mona_Sans({
   variable: "--font-mona",
   subsets: ["latin"],
-  axes: ["wdth"],
   display: "swap",
 });
-// Hangul for both roles. It is large, so the browser fetches only the slices a page uses.
+
+// Hangul. It is large, so the browser fetches only the slices a page uses.
 const korean = IBM_Plex_Sans_KR({
   variable: "--font-korean",
   weight: ["400", "500", "600"],
+  display: "swap",
+  preload: false,
+});
+
+// Handwriting, for the few margin notes. Not preloaded: the notes can arrive a moment late.
+const hand = Caveat({
+  variable: "--font-hand-latin",
+  subsets: ["latin"],
+  weight: ["500"],
+  display: "swap",
+  preload: false,
+});
+
+const handKorean = Nanum_Pen_Script({
+  variable: "--font-hand-korean",
+  weight: ["400"],
   display: "swap",
   preload: false,
 });
@@ -60,14 +75,13 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
       lang={locale}
       // lets Next.js jump to the top on page changes while in-page links still scroll smoothly
       data-scroll-behavior="smooth"
-      className={`${latin.variable} ${korean.variable} h-full antialiased`}
+      className={`${latin.variable} ${korean.variable} ${hand.variable} ${handKorean.variable} h-full antialiased`}
     >
       <body className="min-h-full">
         <a href="#main" className="skip-link">
           {dictionary.skip}
         </a>
         <OrbLayer />
-        <GlassLight />
         <SplashProvider>
           <div id="content" className="relative z-10 flex min-h-screen flex-col">
             {children}

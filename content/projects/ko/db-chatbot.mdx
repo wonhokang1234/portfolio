@@ -1,0 +1,22 @@
+---
+title: "사내 자연어 DB 질의 챗봇"
+summary: "동료가 자연어로 질문하면 프로덕션 DB에서 답을 찾아 주는 챗봇."
+accent: "#ffb86b"
+start: "2025-08"
+end: null
+stack:
+  - { name: "React", group: frontend }
+  - { name: "Node.js", group: backend }
+  - { name: "Aurora MySQL", group: backend }
+  - { name: "Claude on AWS Bedrock", group: ai }
+role: "설계, 개발, 운영."
+outcome: "비개발 직군이 프로덕션 데이터를 직접 조회합니다."
+links: {}
+featured: true
+order: 3
+sample: false
+---
+
+- **실사용을 보고 다시 설계.** 첫 버전은 **Vector DB RAG**였습니다. 실제 질의를 분석한 뒤 스키마, 규칙, 용어를 담은 **구조화 지식 베이스** 중심으로 재설계했습니다. 비용과 응답 시간은 줄고 정확도는 올랐습니다.
+- **환각 감소.** 모델은 **정의된 스키마와 용어 안에서만** 답하고, 추론 과정을 스트리밍으로 보여 줍니다.
+- **긴 대화에도 안정적으로.** SSE 스트리밍과 스트림 오류 재시도, **프롬프트 캐싱**, 긴 대화 요약을 적용했습니다.

@@ -1,0 +1,22 @@
+---
+title: "Natural-language data assistant"
+summary: "Colleagues ask a question in plain language and get an answer from the production database."
+accent: "#ffb86b"
+start: "2025-08"
+end: null
+stack:
+  - { name: "React", group: frontend }
+  - { name: "Node.js", group: backend }
+  - { name: "Aurora MySQL", group: backend }
+  - { name: "Claude on AWS Bedrock", group: ai }
+role: "Designed, built and run by me."
+outcome: "Non-technical staff query production data themselves."
+links: {}
+featured: true
+order: 3
+sample: false
+---
+
+- **Rebuilt after watching real use.** The first version was **vector-DB RAG**. After analysing real questions I rebuilt it around a **structured knowledge base** of schema, rules and terms. Cost and latency went down and accuracy went up.
+- **Fewer made-up answers.** The model answers only **inside the defined schema and terms**, and shows its reasoning as it streams.
+- **Holds up in long sessions.** SSE streaming with a retry on stream errors, **prompt caching**, and summaries once a conversation gets long.

@@ -1,35 +1,27 @@
 ---
 title: "AceSignal"
-summary: "In-house push and in-app messaging that replaced OneSignal, with the admin screens marketing runs campaigns from."
-accent: "#4dd6a8"
+summary: "In-house push messaging that replaced OneSignal, with the admin marketing runs campaigns from."
+accent: "#8fb0ff"
+start: "2025-10"
+end: null
 stack:
   - { name: "React", group: frontend }
   - { name: "Refine", group: frontend }
   - { name: "Node.js", group: backend }
   - { name: "NestJS", group: backend }
+  - { name: "TypeORM", group: backend }
+  - { name: "Aurora MySQL", group: backend }
   - { name: "FCM", group: backend }
   - { name: "APNs", group: backend }
-  - { name: "S3", group: infra }
-  - { name: "CloudFront", group: infra }
-role: "Designed and built the delivery backend, the database and the admin screens. Running since October 2025."
+role: "Designed and built the delivery backend, the database and the admin."
 outcome: "Replaced OneSignal and saves about $800 to $1,000 a month."
 links: {}
 featured: true
-order: 3
+order: 4
 sample: false
 ---
 
-## What it is
-
-AceSignal is GameSpring's in-house messaging platform. It sends push notifications through FCM and APNs and shows in-app interstitials. It replaced OneSignal, saving about $800 to $1,000 a month.
-
-## What I built
-
-- Both sides of the product: the delivery backend, and the admin screens the marketing team runs campaigns from.
-- Audience segmentation beyond the vendor's limits.
-- Multi-step user journeys with split groups and re-entry rules.
-- Personalised sends and campaign statistics.
-
-## Keeping it fast
-
-A statistics refresh caused slow queries in production. I moved it to replica reads with batched writes.
+- **The admin marketing works in.** Campaigns, **segment rule editing**, scheduling and statistics, in React and Refine.
+- **User journeys.** Split groups, cooldown and re-entry, with segment conditions stored as **JSON rules**.
+- **Incidents fixed at the cause.** A duplicate-send incident ended with a new **"sending" state**. A slow query was fixed with **replica reads** and batched writes. Tokens of devices inactive for *a year* are invalidated.
+- **Migrated while live.** From Express to **NestJS, TypeORM and Refine**.

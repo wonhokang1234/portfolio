@@ -1,34 +1,24 @@
 ---
 title: "LLM collusion detection"
-summary: "An hourly Claude pipeline that scores poker matches and gives reviewers ranked collusion leads with evidence."
-accent: "#ffb84d"
+summary: "An hourly Claude pipeline that scores poker matches and hands reviewers ranked leads with evidence."
+accent: "#8fb0ff"
+start: "2026-05"
+end: null
 stack:
   - { name: "TypeScript", group: backend }
   - { name: "Node.js", group: backend }
+  - { name: "Express", group: backend }
   - { name: "MySQL", group: backend }
   - { name: "Claude on AWS Bedrock", group: ai }
-role: "Scoped, designed, built and run by me. Live since May 2026."
-outcome: "46,000+ detections across 6,400+ accounts. A replay on 128 production payloads cut false flags from 26 to 6 with none added."
+role: "Scoped, designed, built and run by me."
+outcome: "46,000+ detections across 6,400+ accounts, in production since May 2026."
 links: {}
 featured: true
 order: 2
 sample: false
 ---
 
-## The problem
-
-The customer support team had a loose request: find players who collude at the poker tables. I scoped it into an hourly pipeline that scores about 2,100 poker matches per run and returns ranked leads, each with evidence and a confidence score.
-
-## What I built
-
-- The scoring pipeline, running Claude on AWS Bedrock every hour.
-- An evidence API and a player-network flow graph, so reviewers can see why a lead was raised.
-- Penalties that stay advisory. A person decides every account.
-
-## Proving it works
-
-I built an evaluation set from reviewer verdicts. It exposed a precision of 0.000. I then proved the cause with a replay on 128 production payloads, which cut false flags from 26 to 6 with none added.
-
-## Outcome
-
-The system has made 46,000+ detections across 6,400+ accounts.
+- **A loose request, scoped.** Support asked for a way to find players who collude. I turned that into an hourly pipeline that scores about *2,100* matches a run and returns ranked leads with **evidence and a confidence score**.
+- **Built to be reviewed.** Controller, service, DAO and scheduler layers, *71* unit tests and *11* REST endpoints for the admin console. Sanctions stay **advisory**: a person decides every account.
+- **Measured, then fixed.** An evaluation set built from reviewer verdicts showed a precision of *0.000*. The cause was old sanction notes taking a median *78%* of the payload. A single-variable **replay on 128 production payloads** cut false flags from *26 to 6* and added *0*.
+- **Safe to change.** Deterministic settings and a prompt build hash make runs comparable. A fail-open pre-filter ran in **shadow mode** before it was trusted.

@@ -11,7 +11,7 @@ test("clicking a project card splashes its colour and navigates", async ({ page 
   await expect(page.locator(splash)).toBeHidden({ timeout: 2000 });
 });
 
-test("the splash is a soft-edged pastel wash, not a hard block of colour", async ({ page }) => {
+test("the splash is a soft-edged dim wash, not a hard block of colour", async ({ page }) => {
   await page.goto("/lab");
   await page.locator(card).first().click();
   const fill = page.locator(`${splash} > div`);
@@ -22,7 +22,7 @@ test("the splash is a soft-edged pastel wash, not a hard block of colour", async
   });
   expect(style.mask).toContain("radial-gradient"); // feathered edge
   expect(style.clip).toBe("none"); // no hard cut
-  expect(style.background).toContain("radial-gradient"); // lighter where the click landed
+  expect(style.background).toContain("radial-gradient"); // strongest where the click landed
 });
 
 test("a double click still navigates once and clears the splash", async ({ page }) => {

@@ -34,7 +34,7 @@ function Entries({ entries, locale }: { entries: ExperienceEntry[]; locale: Loca
       {entries.map((entry) => (
         <li key={`${entry.org}-${entry.start}`} className="entry">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-            <h3 className="font-sans text-lg font-semibold tracking-normal">
+            <h3 className="font-medium">
               {entry.title}, {entry.org}
             </h3>
             <p className="text-sm text-slate">{formatRange(entry.start, entry.end, locale)}</p>
@@ -77,21 +77,21 @@ export default async function ResumePage({ params }: PageProps<"/[locale]/resume
       <div className="mx-auto w-full max-w-[46rem]">
         <div className="no-print mb-10 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-4">
-            <Link href={localePath(locale, "/")} className="text-focus underline">
+            <Link href={localePath(locale, "/")} className="link">
               {t.back}
             </Link>
             <LanguageSwitch
               to={dictionary.switchTo.lang as Locale}
               short={dictionary.switchTo.short}
               long={dictionary.switchTo.long}
-              className="text-focus underline"
+              className="link"
             />
           </div>
           {hasPdf ? (
             <a
               href={`/${pdf}`}
               download
-              className="inline-flex min-h-11 items-center rounded-full bg-ink px-6 py-2.5 font-medium text-white hover:bg-[#24304d]"
+              className="link"
             >
               {t.download}
             </a>
@@ -101,12 +101,12 @@ export default async function ResumePage({ params }: PageProps<"/[locale]/resume
         </div>
 
         <header>
-          <h1 className="text-4xl font-semibold sm:text-5xl">{profile.name}</h1>
-          <p className="mt-2 text-lg">{profile.headline}</p>
+          <h1 className="text-3xl font-medium tracking-[-0.02em]">{profile.name}</h1>
+          <p className="mt-2 text-lg text-slate">{profile.headline}</p>
           <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
             {contacts.map((contact) => (
               <li key={contact.href}>
-                <a href={contact.href} className="underline">
+                <a href={contact.href} className="link">
                   {contact.label}
                 </a>
               </li>
@@ -134,7 +134,7 @@ export default async function ResumePage({ params }: PageProps<"/[locale]/resume
           <ul className="space-y-4">
             {projects.map((project) => (
               <li key={project.slug} className="entry">
-                <h3 className="font-sans text-lg font-semibold tracking-normal">{project.title}</h3>
+                <h3 className="font-medium">{project.title}</h3>
                 <p>{project.summary}</p>
                 <p className="text-sm text-slate">{project.stack.map((item) => item.name).join(", ")}</p>
               </li>

@@ -1,22 +1,19 @@
-/* The resume is a document: white paper, no glass, no orb. */
+/* The resume is a document: no bubble, and black on white once printed. */
 .resume {
-  background: white;
   color: var(--ink);
 }
 
 .resume h2 {
-  border-bottom: 1px solid rgb(19 26 43 / 0.15);
+  border-bottom: 1px solid var(--line);
   padding-bottom: 0.35rem;
   margin: 2.25rem 0 1rem;
-  font-size: 1.35rem;
-  font-weight: 600;
+  font-size: 1.15rem;
+  font-weight: 500;
   letter-spacing: 0;
 }
 
-/* a document, not a display: entry titles use the reading width and can wrap comfortably */
 .resume h3 {
-  font-stretch: 100%;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
 .resume .entry {
@@ -26,6 +23,15 @@
 @media print {
   @page {
     margin: 16mm;
+  }
+
+  /* paper: the dark page's colours are swapped for ink on white */
+  :root {
+    --mist: #fff;
+    --ink: #111;
+    --slate: #444;
+    --line: #ccc;
+    color-scheme: light;
   }
 
   html,

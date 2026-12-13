@@ -1,4 +1,3 @@
-import { ButtonLink } from "@/components/glass/ButtonLink";
 import type { Profile } from "@/content/types";
 import { type Locale, localePath } from "@/i18n/locale";
 
@@ -6,35 +5,64 @@ import { type Locale, localePath } from "@/i18n/locale";
 const step = (n: number) => ({ "--settle-step": n }) as React.CSSProperties;
 
 /**
- * The first screen. The name is set as large as the screen allows and steps
- * down to the right, one word a line, toward the orb; the one-line pitch and
- * the two ways onward sit low on the other side.
+ * The first screen: the name, said quietly, then one sentence about the work
+ * and the ways to get in touch. The bubble has the right half to itself, and
+ * a handwritten note says what it is.
  */
-export function Hero({ profile, locale, t }: { profile: Profile; locale: Locale; t: { projects: string; resume: string } }) {
-  const words = profile.name.split(" ");
+export function Hero({
+  profile,
+  locale,
+  t,
+}: {
+  profile: Profile;
+  locale: Locale;
+  t: { note: string; email: string; resume: string };
+}) {
   return (
-    <section id="hero" data-section className="flex min-h-svh flex-col justify-end px-5 pb-28 pt-28 sm:px-8 lg:px-12 lg:pb-[max(3.5rem,8svh)]">
-      <div className="mx-auto w-full max-w-[90rem] lg:grid lg:grid-cols-12 lg:items-end lg:gap-x-8">
-        <h1 className="hero-name settle depth-name lg:col-span-8">
-          {words.map((word, index) => (
-            <span key={index} className="block">
-              {word}
-              {index < words.length - 1 ? " " : ""}
-            </span>
-          ))}
-        </h1>
-        <div className="depth-lead mt-8 lg:col-span-4 lg:mt-0 lg:pb-[1.4vw]">
-          <p className="settle max-w-[26rem] text-xl leading-snug sm:text-[1.375rem]" style={step(1)}>
-            {profile.headline}
-          </p>
-          <div className="settle mt-8 flex flex-wrap gap-3" style={step(2)}>
-            <ButtonLink href={localePath(locale, "/#projects")}>{t.projects}</ButtonLink>
-            <ButtonLink href={localePath(locale, "/resume")} variant="ghost">
+    <section id="hero" data-section className="relative flex min-h-svh flex-col justify-end pb-12 pt-24 lg:min-h-[86svh] lg:justify-center lg:pb-0">
+      <div className="page">
+        <h1 className="settle text-slate">{profile.name}</h1>
+        <p
+          className="settle mt-3 max-w-[35rem] text-[clamp(1.55rem,3.1vw,2.2rem)] font-medium leading-[1.24] tracking-[-0.02em] lang-ko:leading-[1.4]"
+          style={step(1)}
+        >
+          {profile.headline}
+        </p>
+        <ul className="settle mt-8 flex flex-wrap gap-x-6 gap-y-2" style={step(2)}>
+          <li>
+            <a href={`mailto:${profile.email}`} className="link">
+              {t.email}
+            </a>
+          </li>
+          {profile.links.github ? (
+            <li>
+              <a href={profile.links.github} className="link">
+                GitHub
+              </a>
+            </li>
+          ) : null}
+          {profile.links.linkedin ? (
+            <li>
+              <a href={profile.links.linkedin} className="link">
+                LinkedIn
+              </a>
+            </li>
+          ) : null}
+          <li>
+            <a href={localePath(locale, "/resume")} className="link">
               {t.resume}
-            </ButtonLink>
-          </div>
-        </div>
+            </a>
+          </li>
+        </ul>
       </div>
+      {/* decoration: it explains the bubble to people who can see it */}
+      <p aria-hidden="true" className="orb-note hand settle" style={step(5)}>
+        <svg viewBox="0 0 54 54" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M50 6C34 5 17 14 9 44" />
+          <path d="M3.5 33.5 9 44.5l9-7.5" />
+        </svg>
+        {t.note}
+      </p>
     </section>
   );
 }

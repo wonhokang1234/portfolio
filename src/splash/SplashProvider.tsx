@@ -18,8 +18,8 @@ const REDUCED_S = 0.15;
 const SAFETY_MS = 1500;
 
 /**
- * Returns a click handler for project links. A plain click bursts the
- * project's colour, as a soft wash, from the click point, navigates once the screen is
+ * Returns a click handler for project links. A plain click spreads the
+ * project's colour, as a dim wash, from the click point, navigates once the screen is
  * covered, then fades out over the new page. Without JavaScript, or with a
  * modifier key, the link behaves like any other link.
  */
@@ -91,9 +91,9 @@ export function SplashProvider({ children }: { children: React.ReactNode }) {
       playing.current = true;
       reduced.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       safety.current = setTimeout(fadeOut, SAFETY_MS);
-      // a pastel of the project colour: clearly that project, but gentle on a light page
-      const soft = `color-mix(in oklab, ${color} 58%, white)`;
-      const softer = `color-mix(in oklab, ${color} 30%, white)`;
+      // the project colour sunk into the page's dark gray: clearly that project, but never a flash
+      const soft = `color-mix(in oklab, ${color} 16%, #131415)`;
+      const softer = `color-mix(in oklab, ${color} 38%, #131415)`;
       rootEl.style.visibility = "visible";
 
       if (reduced.current) {
@@ -113,7 +113,7 @@ export function SplashProvider({ children }: { children: React.ReactNode }) {
       const x = fromKeyboard ? box.left + box.width / 2 : event.clientX;
       const y = fromKeyboard ? box.top + box.height / 2 : event.clientY;
       const reach = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-      // lightest where the click landed, deepening outward
+      // strongest where the click landed, sinking back into the page outward
       fillEl.style.background = `radial-gradient(circle at ${x}px ${y}px, ${softer}, ${soft} ${Math.round(reach * 0.7)}px)`;
       // the wash spreads behind a wide feathered edge instead of a hard outline
       const wash = { r: 0 };

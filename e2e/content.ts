@@ -13,5 +13,3 @@ export const koreanProjects = getProjects("ko");
 export const featured = getFeaturedProjects("en");
 /** The first project shown on the home page. */
 export const first = featured[0];
-/** The first heading inside a project's write-up, if it has one. */
-export const firstHeading = (body: string) => /^## (.+)$/m.exec(body)?.[1] ?? null;
