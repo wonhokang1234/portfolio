@@ -78,9 +78,9 @@ export interface ExperienceEntry {
   kind: "work" | "education";
   title: string;
   org: string;
-  /** "YYYY-MM" */
-  start: string;
-  /** "YYYY-MM", or null for the present. */
+  /** "YYYY-MM", or null when only the end is known (a degree's graduation year). */
+  start: string | null;
+  /** "YYYY-MM" or "YYYY", or null for the present. */
   end: string | null;
   points: string[];
 }

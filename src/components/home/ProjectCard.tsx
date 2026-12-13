@@ -9,9 +9,8 @@ import { orb } from "@/orb/store";
 import { useSplashNavigate } from "@/splash/SplashProvider";
 
 /** One project on the home page. The whole card is the link. */
-export function ProjectCard({ project }: { project: ProjectMeta }) {
+export function ProjectCard({ project, href, builtWith }: { project: ProjectMeta; href: string; builtWith: string }) {
   const splashNavigate = useSplashNavigate();
-  const href = `/projects/${project.slug}`;
 
   return (
     <Link
@@ -47,7 +46,7 @@ export function ProjectCard({ project }: { project: ProjectMeta }) {
           {project.title}
         </h3>
         <p className="mt-2.5 text-slate">{project.summary}</p>
-        <ul className="mt-5 flex flex-wrap gap-2" aria-label="Built with">
+        <ul className="mt-5 flex flex-wrap gap-2" aria-label={builtWith}>
           {project.stack.map((item) => (
             <li key={item.name}>
               <Tag>{item.name}</Tag>

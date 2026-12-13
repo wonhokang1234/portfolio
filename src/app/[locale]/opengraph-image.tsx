@@ -1,5 +1,8 @@
 import { ImageResponse } from "next/og";
-import { profile } from "@/content/profile";
+import { getProfile } from "@/content/profile";
+
+// The preview is drawn in English for both languages: the image renderer has no Korean typeface.
+const profile = getProfile("en");
 
 export const alt = `${profile.name}: portfolio and resume`;
 export const size = { width: 1200, height: 630 };

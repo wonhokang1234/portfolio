@@ -10,7 +10,7 @@ export default function LabArrivedPage() {
     <main id="main" tabIndex={-1} className="mx-auto flex min-h-screen max-w-xl flex-col gap-6 px-6 py-10">
       <h1 className="text-2xl font-semibold">You arrived</h1>
       <p>This stands in for a project page.</p>
-      <Link href="/lab" className="underline">
+      <Link href="/en/lab" className="underline">
         Back to the lab
       </Link>
     </main>

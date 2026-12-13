@@ -9,9 +9,9 @@ import { Section } from "./Section";
  * What Wonho works with, by area. Each area carries a bead in the colour of
  * its satellite on the orb, and pointing at an area lights that satellite.
  */
-export function Stack({ groups, accents }: { groups: StackGroup[]; accents: string[] }) {
+export function Stack({ groups, accents, title }: { groups: StackGroup[]; accents: string[]; title: string }) {
   return (
-    <Section id="stack" title="Stack">
+    <Section id="stack" title={title}>
       <GlassPanel className="grid gap-x-10 gap-y-9 p-7 sm:grid-cols-2 sm:p-10">
         {groups.map((group, index) => (
           <div

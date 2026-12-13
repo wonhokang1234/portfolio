@@ -1,0 +1,34 @@
+---
+title: "LLM collusion detection"
+summary: "An hourly Claude pipeline that scores poker matches and gives reviewers ranked collusion leads with evidence."
+accent: "#ffb84d"
+stack:
+  - { name: "TypeScript", group: backend }
+  - { name: "Node.js", group: backend }
+  - { name: "MySQL", group: backend }
+  - { name: "Claude on AWS Bedrock", group: ai }
+role: "Scoped, designed, built and run by me. Live since May 2026."
+outcome: "46,000+ detections across 6,400+ accounts. A replay on 128 production payloads cut false flags from 26 to 6 with none added."
+links: {}
+featured: true
+order: 2
+sample: false
+---
+
+## The problem
+
+The customer support team had a loose request: find players who collude at the poker tables. I scoped it into an hourly pipeline that scores about 2,100 poker matches per run and returns ranked leads, each with evidence and a confidence score.
+
+## What I built
+
+- The scoring pipeline, running Claude on AWS Bedrock every hour.
+- An evidence API and a player-network flow graph, so reviewers can see why a lead was raised.
+- Penalties that stay advisory. A person decides every account.
+
+## Proving it works
+
+I built an evaluation set from reviewer verdicts. It exposed a precision of 0.000. I then proved the cause with a replay on 128 production payloads, which cut false flags from 26 to 6 with none added.
+
+## Outcome
+
+The system has made 46,000+ detections across 6,400+ accounts.

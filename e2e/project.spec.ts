@@ -32,7 +32,7 @@ test("an unknown project shows the not-found page and is kept out of search resu
 test("Back to projects returns to the projects on the home page", async ({ page }) => {
   await page.goto(`/projects/${project.slug}`);
   await page.getByRole("link", { name: "Back to projects" }).click();
-  await expect(page).toHaveURL(/\/#projects$/);
+  await expect(page).toHaveURL(/\/en#projects$/);
   await expect(page.locator("#projects")).toBeInViewport();
   expect(await page.evaluate(() => window.__orb?.view)).toBe("home");
 });

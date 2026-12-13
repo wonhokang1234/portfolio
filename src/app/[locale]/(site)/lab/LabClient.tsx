@@ -93,11 +93,13 @@ export function LabClient() {
 
       <div className="grid grid-cols-2 gap-4">
         {accents.slice(0, 2).map((accent, i) => (
+          // a plain anchor on purpose: the splash has to work on links it did not render
+          // eslint-disable-next-line @next/next/no-html-link-for-pages
           <a
             key={i}
-            href="/lab/arrived"
+            href="/en/lab/arrived"
             data-testid="lab-card"
-            onClick={(event) => splashNavigate(event, "/lab/arrived", accent)}
+            onClick={(event) => splashNavigate(event, "/en/lab/arrived", accent)}
             onPointerEnter={() => setWakeColor(accent)}
             onPointerLeave={() => setWakeColor(null)}
             className="rounded-2xl border border-white/70 bg-white/55 p-5 shadow-lg backdrop-blur-xl"

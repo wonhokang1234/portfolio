@@ -7,25 +7,33 @@ import { GlassPanel } from "@/components/glass/GlassPanel";
 import { mdxComponents } from "@/components/mdx";
 import { getProject, getProjects } from "@/content/projects";
 import { STACK_GROUP_ORDER } from "@/content/types";
+import { getDictionary } from "@/i18n/dictionary";
+import { LOCALES, isLocale, localePath } from "@/i18n/locale";
 import { OrbTint } from "./OrbTint";
 
 export function generateStaticParams() {
-  return getProjects().map((project) => ({ slug: project.slug }));
+  return LOCALES.flatMap((locale) => getProjects(locale).map((project) => ({ locale, slug: project.slug })));
 }
 
-export async function generateMetadata({ params }: PageProps<"/projects/[slug]">): Promise<Metadata> {
-  const project = getProject((await params).slug);
-  if (!project) return { title: "Page not found" };
+export async function generateMetadata({ params }: PageProps<"/[locale]/projects/[slug]">): Promise<Metadata> {
+  const { locale, slug } = await params;
+  if (!isLocale(locale)) return {};
+  const project = getProject(locale, slug);
+  if (!project) return { title: getDictionary(locale).notFound.title };
   return {
     title: project.title,
     description: project.summary,
+    alternates: { languages: { en: `/en/projects/${slug}`, ko: `/ko/projects/${slug}`, "x-default": `/en/projects/${slug}` } },
     openGraph: { title: project.title, description: project.summary },
   };
 }
 
-export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
-  const project = getProject((await params).slug);
+export default async function ProjectPage({ params }: PageProps<"/[locale]/projects/[slug]">) {
+  const { locale, slug } = await params;
+  if (!isLocale(locale)) notFound();
+  const project = getProject(locale, slug);
   if (!project) notFound();
+  const t = getDictionary(locale);
 
   const stack = [...project.stack].sort(
     (a, b) => STACK_GROUP_ORDER.indexOf(a.group) - STACK_GROUP_ORDER.indexOf(b.group),
@@ -40,10 +48,10 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
       <div className="mx-auto w-full max-w-5xl">
         <div className="lg:max-w-[46rem]">
           <Link
-            href="/#projects"
+            href={localePath(locale, "/#projects")}
             className="text-focus underline decoration-focus/40 decoration-1 transition-colors duration-200 hover:decoration-focus"
           >
-            Back to projects
+            {t.project.back}
           </Link>
 
           <header className="mt-6">
@@ -51,10 +59,10 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
             <p className="mt-4 max-w-[38rem] text-xl leading-snug sm:text-[1.375rem]">{project.summary}</p>
             {project.links.live || project.links.code ? (
               <div className="mt-6 flex flex-wrap gap-3">
-                {project.links.live ? <ButtonLink href={project.links.live}>Visit the live site</ButtonLink> : null}
+                {project.links.live ? <ButtonLink href={project.links.live}>{t.project.live}</ButtonLink> : null}
                 {project.links.code ? (
                   <ButtonLink href={project.links.code} variant="ghost">
-                    Read the code
+                    {t.project.code}
                   </ButtonLink>
                 ) : null}
               </div>
@@ -64,11 +72,11 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
           <GlassPanel className="mt-10 p-6 sm:p-8">
             <dl className="grid gap-6 sm:grid-cols-2">
               <div>
-                <dt className="font-display text-lg font-semibold">My role</dt>
+                <dt className="font-display text-lg font-semibold">{t.project.role}</dt>
                 <dd className="mt-1 text-slate">{project.role}</dd>
               </div>
               <div>
-                <dt className="font-display text-lg font-semibold">Outcome</dt>
+                <dt className="font-display text-lg font-semibold">{t.project.outcome}</dt>
                 <dd className="mt-1 text-slate">{project.outcome}</dd>
               </div>
             </dl>
@@ -79,7 +87,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
           </GlassPanel>
 
           <GlassPanel as="section" className="mt-6 p-6 sm:p-8">
-            <h2 className="mb-5 text-3xl font-semibold">Built with</h2>
+            <h2 className="mb-5 text-3xl font-semibold">{t.builtWith}</h2>
             <ul className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
               {stack.map((item) => (
                 <li key={item.name} className="border-t border-ink/10 pt-3">

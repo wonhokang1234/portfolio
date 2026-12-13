@@ -1,0 +1,36 @@
+---
+title: "YouSlot"
+summary: "A consumer platform where people describe a slot game in chat and get a playable game to edit and publish."
+accent: "#ff6b6b"
+stack:
+  - { name: "TypeScript", group: frontend }
+  - { name: "React", group: frontend }
+  - { name: "Vite", group: frontend }
+  - { name: "NestJS", group: backend }
+  - { name: "TypeORM", group: backend }
+  - { name: "MySQL", group: backend }
+  - { name: "Redis", group: backend }
+  - { name: "ElevenLabs", group: ai }
+  - { name: "AWS S3", group: infra }
+role: "Web development lead since June 2026, across four repositories."
+outcome: "A chat message becomes a playable, publishable slot game. The contracts between services are fixed in 28 architecture decision records."
+links: {}
+featured: true
+order: 1
+sample: false
+---
+
+## What it is
+
+YouSlot is a consumer subscription platform from GameSpring. A user describes a slot game in chat and receives a playable game they can edit and publish. Text, image, sound and math generation each run as a separate service, and the web app ties them together.
+
+## What I built
+
+- The chat-based creation flow. Users pick from AI-proposed concepts, symbols and poster art in inline cards. I designed the state model so every card survives a reload and every failure offers a retry.
+- The in-editor AI assistant. It edits a live slot through a versioned tool catalog, kept in sync with the LLM service by hashes checked at build time. It takes web search, reference images and file attachments in chat.
+- AI sound generation (music and effects backed by ElevenLabs) and AI image redraw with multiple reference images, both integrated into the editor.
+- The creator and account layer across four repositories: Google and email sign-in, follows, comments, daily rankings, levels, coins and server-side credits, plus an admin console with access control and an audit log.
+
+## How it holds together
+
+I am the primary author of the shared database library and of 28 architecture decision records that fix the contracts between services. I also added a two-tier test suite, browser QA harnesses and a remote translation runtime.

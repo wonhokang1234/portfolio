@@ -23,7 +23,7 @@ npm run test:e2e    # browser tests against a production build
 
 ## Add a project
 
-Add one file to `content/projects/`, named for the URL you want (`my-project.mdx` becomes `/projects/my-project`):
+Add one file to `content/projects/en/` and `content/projects/ko/`, named for the URL you want (`my-project.mdx` becomes `/projects/my-project`):
 
 ```mdx
 ---
@@ -81,3 +81,13 @@ The site is static and deploys to Vercel with no configuration: import the GitHu
 - `src/components/home/`: the home page sections.
 - `src/app/globals.css`: colours, glass and type tokens.
 - `docs/superpowers/`: the design and the build plan.
+
+## Languages
+
+The site is in English (`/en`) and Korean (`/ko`). An address without a language, such as `/` or `/resume`, is redirected by `src/proxy.ts`:
+
+- a language the visitor picked with the switch in the navigation wins (remembered in a `locale` cookie)
+- otherwise the visitor's country decides: South Korea gets Korean, everywhere else English. The country is a two-letter code the host adds to the request (`x-vercel-ip-country`). It is read once and never stored.
+- when no country is known (local development), the browser's language decides
+
+Content is kept per language: `src/content/profile.ts`, `stack.ts` and `experience.ts` hold both, and each project has one file per language with the same name in `content/projects/en` and `content/projects/ko`. `npm test` fails if the two languages drift apart (a project, colour or date in one and not the other). Interface text is in `src/i18n/dictionary.ts`.

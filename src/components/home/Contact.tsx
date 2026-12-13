@@ -1,9 +1,26 @@
 import { ButtonLink } from "@/components/glass/ButtonLink";
 import { GlassPanel } from "@/components/glass/GlassPanel";
 import type { Profile } from "@/content/types";
+import { type Locale, localePath } from "@/i18n/locale";
 
 /** The last section. The orb comes to rest behind this panel, at its fullest. */
-export function Contact({ profile, resumeHref }: { profile: Profile; resumeHref: string }) {
+export function Contact({
+  profile,
+  locale,
+  title,
+  lead,
+  resumeLabel,
+  credit,
+  topLabel,
+}: {
+  profile: Profile;
+  locale: Locale;
+  title: string;
+  lead: string;
+  resumeLabel: string;
+  credit: string;
+  topLabel: string;
+}) {
   return (
     <section
       id="contact"
@@ -14,9 +31,9 @@ export function Contact({ profile, resumeHref }: { profile: Profile; resumeHref:
       <div className="flex flex-1 items-center">
         <GlassPanel className="mx-auto w-full max-w-2xl p-8 text-center sm:p-14">
           <h2 id="contact-title" className="text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
-            Contact
+            {title}
           </h2>
-          <p className="mt-5 text-lg">The quickest way to reach me is email.</p>
+          <p className="mt-5 text-lg">{lead}</p>
           {/* the address is the point of this panel, so it is the largest thing after the title */}
           <a
             href={`mailto:${profile.email}`}
@@ -35,15 +52,15 @@ export function Contact({ profile, resumeHref }: { profile: Profile; resumeHref:
                 LinkedIn
               </ButtonLink>
             ) : null}
-            <ButtonLink href={resumeHref}>Resume</ButtonLink>
+            <ButtonLink href={localePath(locale, "/resume")}>{resumeLabel}</ButtonLink>
           </div>
         </GlassPanel>
       </div>
       {/* the sign-off: who made this and with what, which is itself part of the pitch */}
       <footer className="mx-auto flex w-full max-w-5xl flex-wrap items-baseline justify-between gap-x-6 gap-y-1 pt-10 text-sm text-slate">
-        <p>Designed and built by {profile.name} with Next.js, GSAP and three.js.</p>
+        <p>{credit}</p>
         <a href="#content" className="underline decoration-slate/40 hover:decoration-slate">
-          Back to top
+          {topLabel}
         </a>
       </footer>
     </section>

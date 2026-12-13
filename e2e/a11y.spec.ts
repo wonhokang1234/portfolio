@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { projects } from "./content";
 
-const pages = ["/", ...(projects[0] ? [`/projects/${projects[0].slug}`] : []), "/resume", "/projects/does-not-exist"];
+const pages = ["/", ...(projects[0] ? [`/projects/${projects[0].slug}`, `/ko/projects/${projects[0].slug}`] : []), "/resume", "/projects/does-not-exist", "/ko", "/ko/resume"];
 
 for (const path of pages) {
   test(`${path} has no serious accessibility problems`, async ({ page }) => {

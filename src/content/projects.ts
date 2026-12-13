@@ -3,7 +3,7 @@ import path from "node:path";
 import matter from "gray-matter";
 import { projectMetaSchema, type Project } from "./types";
 
-const DIR = path.join(process.cwd(), "content", "projects");
+import type { Locale } from "@/i18n/locale";
 
 function load(dir: string, file: string): Project {
   const { data, content } = matter(fs.readFileSync(path.join(dir, file), "utf8"));
@@ -16,10 +16,12 @@ function load(dir: string, file: string): Project {
 }
 
 /**
- * Every project, in display order. An invalid file fails the build with its
- * name and field. `dir` is only passed by tests.
+ * Every project in one language, in display order. An invalid file fails the
+ * build with its name and field. `root` is only passed by tests.
  */
-export function getProjects(dir: string = DIR): Project[] {
+export function getProjects(locale: Locale, root?: string): Project[] {
+  // each language has its own folder holding the same file names
+  const dir = root ? path.join(/*turbopackIgnore: true*/ root, locale) : path.join(process.cwd(), "content", "projects", locale);
   return fs
     .readdirSync(dir)
     .filter((file) => file.endsWith(".mdx"))
@@ -27,10 +29,10 @@ export function getProjects(dir: string = DIR): Project[] {
     .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
 }
 
-export function getFeaturedProjects(dir: string = DIR): Project[] {
-  return getProjects(dir).filter((project) => project.featured);
+export function getFeaturedProjects(locale: Locale, root?: string): Project[] {
+  return getProjects(locale, root).filter((project) => project.featured);
 }
 
-export function getProject(slug: string, dir: string = DIR): Project | null {
-  return getProjects(dir).find((project) => project.slug === slug) ?? null;
+export function getProject(locale: Locale, slug: string, root?: string): Project | null {
+  return getProjects(locale, root).find((project) => project.slug === slug) ?? null;
 }

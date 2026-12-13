@@ -154,3 +154,12 @@ Designer's call: the first build is done when the full site runs locally with sa
 
 - Should the site also have a Korean version later? It is cheaper to plan for now than to retrofit.
 - Is there a domain name in mind?
+
+## Change on 2026-12-13: two languages and real content
+
+Requested by Wonho after the first build. This replaces "English only" above.
+
+- The site is in English and Korean, at `/en` and `/ko`. Content comes from Wonho's two base CVs.
+- A first visit to an address without a language is sent to Korean when the visitor's country is South Korea and to English otherwise. Only the country is used, and it is not stored. A language the visitor picks with the switch wins from then on.
+- Left off the public site on purpose: phone number, relocation and visa status, military service. They are on the CVs and can be added to `src/content/profile.ts` if wanted.
+- The link preview image is in English for both languages.

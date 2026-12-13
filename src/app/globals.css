@@ -48,8 +48,8 @@
   --color-slate: var(--slate);
   --color-orb: var(--orb);
   --color-focus: var(--focus);
-  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-korean), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-instrument), var(--font-korean), ui-sans-serif, system-ui, sans-serif;
   --radius-panel: var(--radius-panel);
   --radius-card: var(--radius-card);
 }
@@ -422,4 +422,14 @@ main:focus {
   0%, 100% { border-radius: 46% 54% 52% 48% / 50% 46% 54% 50%; }
   33% { border-radius: 54% 46% 45% 55% / 46% 55% 45% 54%; }
   66% { border-radius: 49% 51% 56% 44% / 55% 48% 52% 45%; }
+}
+
+/* Korean breaks lines between words, not inside them, and reads better with a little more room. */
+:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+:lang(ko) body {
+  line-height: 1.7;
 }

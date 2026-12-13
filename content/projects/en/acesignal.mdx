@@ -1,0 +1,35 @@
+---
+title: "AceSignal"
+summary: "In-house push and in-app messaging that replaced OneSignal, with the admin screens marketing runs campaigns from."
+accent: "#4dd6a8"
+stack:
+  - { name: "React", group: frontend }
+  - { name: "Refine", group: frontend }
+  - { name: "Node.js", group: backend }
+  - { name: "NestJS", group: backend }
+  - { name: "FCM", group: backend }
+  - { name: "APNs", group: backend }
+  - { name: "S3", group: infra }
+  - { name: "CloudFront", group: infra }
+role: "Designed and built the delivery backend, the database and the admin screens. Running since October 2025."
+outcome: "Replaced OneSignal and saves about $800 to $1,000 a month."
+links: {}
+featured: true
+order: 3
+sample: false
+---
+
+## What it is
+
+AceSignal is GameSpring's in-house messaging platform. It sends push notifications through FCM and APNs and shows in-app interstitials. It replaced OneSignal, saving about $800 to $1,000 a month.
+
+## What I built
+
+- Both sides of the product: the delivery backend, and the admin screens the marketing team runs campaigns from.
+- Audience segmentation beyond the vendor's limits.
+- Multi-step user journeys with split groups and re-entry rules.
+- Personalised sends and campaign statistics.
+
+## Keeping it fast
+
+A statistics refresh caused slow queries in production. I moved it to replica reads with batched writes.

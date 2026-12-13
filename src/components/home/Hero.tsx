@@ -1,10 +1,11 @@
 import { ButtonLink } from "@/components/glass/ButtonLink";
 import type { Profile } from "@/content/types";
+import { type Locale, localePath } from "@/i18n/locale";
 
 /** Each part settles a beat after the one before it. See `.settle` in globals.css. */
 const step = (n: number) => ({ "--settle-step": n }) as React.CSSProperties;
 
-export function Hero({ profile }: { profile: Profile }) {
+export function Hero({ profile, locale, t }: { profile: Profile; locale: Locale; t: { projects: string; resume: string } }) {
   return (
     <section id="hero" data-section className="flex min-h-svh items-center px-5 pb-16 pt-28 sm:px-8">
       <div className="mx-auto w-full max-w-5xl">
@@ -16,9 +17,9 @@ export function Hero({ profile }: { profile: Profile }) {
           {profile.headline}
         </p>
         <div className="settle mt-10 flex flex-wrap gap-3" style={step(2)}>
-          <ButtonLink href="/#projects">See projects</ButtonLink>
-          <ButtonLink href="/resume" variant="ghost">
-            Open resume
+          <ButtonLink href={localePath(locale, "/#projects")}>{t.projects}</ButtonLink>
+          <ButtonLink href={localePath(locale, "/resume")} variant="ghost">
+            {t.resume}
           </ButtonLink>
         </div>
       </div>
