@@ -47,3 +47,20 @@ export const PROJECT_STATE: OrbState = {
   weights: [0, 0, 0, 0],
   satellites: 0,
 };
+
+const NARROW = 768;
+/** Below this scale the orb is the small companion, not the hero or contact orb. */
+const COMPANION_MAX = 0.2;
+
+/**
+ * On narrow screens there is no room beside the text, so the orb sits behind
+ * it: centred, and the companion is larger but softer so text stays readable.
+ */
+export function adaptForViewport(state: OrbState, widthPx: number): { state: OrbState; opacity: number } {
+  if (widthPx >= NARROW) return { state, opacity: 1 };
+  const companion = state.scale < COMPANION_MAX;
+  return {
+    state: { ...state, x: 0.5, scale: companion ? state.scale * 1.6 : state.scale },
+    opacity: companion ? 0.6 : 1,
+  };
+}

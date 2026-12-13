@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { sampleOrb } from "./keyframes";
+import { adaptForViewport, sampleOrb } from "./keyframes";
 
 test("hero is a large uncoloured orb on the right", () => {
   expect(sampleOrb(0)).toMatchObject({ x: 0.72, scale: 0.32, satellites: 0, weights: [0, 0, 0, 0] });
@@ -27,4 +27,21 @@ test("out of range and invalid progress is clamped", () => {
   expect(sampleOrb(-1)).toEqual(sampleOrb(0));
   expect(sampleOrb(99)).toEqual(sampleOrb(5));
   expect(sampleOrb(NaN)).toEqual(sampleOrb(0));
+});
+
+test("narrow screens centre the orb and enlarge and soften the companion", () => {
+  const companion = adaptForViewport(sampleOrb(1), 360);
+  expect(companion.state.x).toBe(0.5);
+  expect(companion.state.scale).toBeCloseTo(0.14 * 1.6);
+  expect(companion.opacity).toBe(0.6);
+});
+
+test("narrow screens keep the hero orb at full size and opacity", () => {
+  const hero = adaptForViewport(sampleOrb(0), 360);
+  expect(hero.state.scale).toBe(0.32);
+  expect(hero.opacity).toBe(1);
+});
+
+test("wide screens are left alone", () => {
+  expect(adaptForViewport(sampleOrb(1), 1280)).toEqual({ state: sampleOrb(1), opacity: 1 });
 });

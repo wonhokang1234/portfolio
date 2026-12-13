@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
+  --background: #f3f6fb;
   --foreground: #171717;
 }
 
@@ -12,15 +12,39 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* The orb without WebGL. Position, size and colours come from CssOrb. */
+.css-orb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--orb-size, 0px);
+  height: var(--orb-size, 0px);
+  transform: translate(var(--orb-x, 0px), var(--orb-y, 0px));
+  border-radius: 46% 54% 52% 48% / 50% 46% 54% 50%;
+  background:
+    radial-gradient(circle at 30% 28%, rgb(255 255 255 / 0.9), transparent 34%),
+    radial-gradient(circle at 72% 30%, var(--orb-c0, transparent), transparent 55%),
+    radial-gradient(circle at 28% 72%, var(--orb-c1, transparent), transparent 55%),
+    radial-gradient(circle at 74% 74%, var(--orb-c2, transparent), transparent 55%),
+    radial-gradient(circle at 50% 50%, var(--orb-c3, transparent), transparent 60%),
+    radial-gradient(circle at 50% 50%, rgb(159 196 255), rgb(190 215 255));
+  filter: blur(6px);
+  box-shadow: 0 0 60px 10px rgb(159 196 255 / 0.35);
+}
+
+.css-orb-live {
+  transition: transform 0.5s ease-out, width 0.5s ease-out, height 0.5s ease-out, opacity 0.4s;
+  animation: css-orb-morph 18s ease-in-out infinite;
+}
+
+@keyframes css-orb-morph {
+  0%, 100% { border-radius: 46% 54% 52% 48% / 50% 46% 54% 50%; }
+  33% { border-radius: 54% 46% 45% 55% / 46% 55% 45% 54%; }
+  66% { border-radius: 49% 51% 56% 44% / 55% 48% 52% 45%; }
 }
