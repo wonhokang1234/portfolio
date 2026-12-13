@@ -158,6 +158,10 @@ void main() {
 
   // soft halo around the surface, so the orb glows through the glass
   float halo = exp(-nearest * 5.0) * 0.22;
+  // The outer halo is only a few 8-bit steps of alpha, which shows as rings
+  // on a pale page. Half a step of per-pixel noise breaks the rings up.
+  float grain = (hash(vec3(gl_FragCoord.xy, 1.7)) - 0.5) / 255.0;
+  halo = max(halo + grain * smoothstep(0.0, 2.0 / 255.0, halo), 0.0);
   vec3 haloCol = uBase;
   for (int i = 0; i < 4; i++) haloCol = mix(haloCol, uAccents[i], uWeights[i] * 0.5);
   vec4 outCol = vec4(haloCol * halo, halo);

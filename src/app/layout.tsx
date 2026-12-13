@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
+import { GlassLight } from "@/components/glass/GlassLight";
 import { profile } from "@/content/profile";
 import { OrbLayer } from "@/orb/OrbLayer";
 import { SplashProvider } from "@/splash/SplashProvider";
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <OrbLayer />
+        <GlassLight />
         <SplashProvider>
           <div id="content" className="relative z-10 flex min-h-screen flex-col">
             {children}

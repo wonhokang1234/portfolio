@@ -39,13 +39,16 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
 
       <div className="mx-auto w-full max-w-5xl">
         <div className="lg:max-w-[46rem]">
-          <Link href="/#projects" className="text-focus underline">
+          <Link
+            href="/#projects"
+            className="text-focus underline decoration-focus/40 decoration-1 transition-colors duration-200 hover:decoration-focus"
+          >
             Back to projects
           </Link>
 
           <header className="mt-6">
-            <h1 className="text-[clamp(2.5rem,7vw,4.5rem)] font-semibold">{project.title}</h1>
-            <p className="mt-4 text-xl leading-snug">{project.summary}</p>
+            <h1 className="text-[clamp(2.5rem,7vw,4.5rem)] font-semibold tracking-[-0.035em]">{project.title}</h1>
+            <p className="mt-4 max-w-[38rem] text-xl leading-snug sm:text-[1.375rem]">{project.summary}</p>
             {project.links.live || project.links.code ? (
               <div className="mt-6 flex flex-wrap gap-3">
                 {project.links.live ? <ButtonLink href={project.links.live}>Visit the live site</ButtonLink> : null}
@@ -77,10 +80,10 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
 
           <GlassPanel as="section" className="mt-6 p-6 sm:p-8">
             <h2 className="mb-5 text-3xl font-semibold">Built with</h2>
-            <ul className="space-y-4">
+            <ul className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
               {stack.map((item) => (
-                <li key={item.name}>
-                  <p className="font-medium">{item.name}</p>
+                <li key={item.name} className="border-t border-ink/10 pt-3">
+                  <p className="font-display text-lg font-semibold">{item.name}</p>
                   {item.why ? <p className="text-slate">{item.why}</p> : null}
                 </li>
               ))}

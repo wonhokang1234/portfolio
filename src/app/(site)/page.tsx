@@ -20,15 +20,16 @@ function toMeta(project: Project): ProjectMeta {
 
 export default function HomePage() {
   const projects = getFeaturedProjects().map(toMeta);
+  // the orb absorbs the colours of the first four featured projects
+  const accents = projects.slice(0, 4).map((project) => project.accent);
 
   return (
     <main>
-      {/* the orb absorbs the colours of the first four featured projects */}
-      <HomeScroll accents={projects.slice(0, 4).map((project) => project.accent)} />
+      <HomeScroll accents={accents} />
       <Hero profile={profile} />
       <About profile={profile} />
       <Projects projects={projects} />
-      <Stack groups={stackGroups} />
+      <Stack groups={stackGroups} accents={accents} />
       <Experience entries={experience} />
       <Contact profile={profile} resumeHref="/resume" />
     </main>
