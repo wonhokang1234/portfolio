@@ -239,7 +239,7 @@ Decisions:
 Decisions:
 - Two ping-pong render targets at one quarter of canvas resolution, RGBA half float (fall back to unsigned byte if unsupported). Each frame: multiply the previous buffer by `decayFactor(dt)`, add a soft round stamp (radius 6% of the shorter side) at the pointer with alpha `stampStrength(speed)`, where speed is pointer distance over elapsed milliseconds. Offset the lookup slightly with curl-like noise so the wash drifts like ink.
 - Stamp colour: `orb.wakeColor` if set, otherwise the orb's current mixed colour.
-- The orb shader composites the wake under the orb at up to 45% opacity.
+- The orb shader composites the wake under the orb at up to 70% opacity.
 - Only stamp for `pointerType === 'mouse'` or `'pen'`. Touch never stamps.
 - `/lab` gets a colour input wired to `orb.wakeColor` with a "use orb palette" checkbox.
 

@@ -11,13 +11,15 @@ export function LabClient() {
   const [p, setP] = useState(0);
   const [view, setView] = useState<"home" | "project" | "hidden">("home");
   const [accents, setAccents] = useState(DEFAULT_ACCENTS);
+  const [wakeColor, setWakeColor] = useState<string | null>(null);
 
   useEffect(() => {
     orb.view = view;
     orb.p = p;
     orb.accents = accents.map(hexToRgb);
     orb.tint = hexToRgb(accents[0]);
-  }, [p, view, accents]);
+    orb.wakeColor = wakeColor ? hexToRgb(wakeColor) : null;
+  }, [p, view, accents, wakeColor]);
 
   const section = SECTION_IDS[Math.min(Math.round(p), SECTION_IDS.length - 1)];
 
@@ -52,6 +54,25 @@ export function LabClient() {
             />
           ))}
         </fieldset>
+
+        <div className="mt-4 flex items-center gap-3 text-sm">
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={wakeColor === null}
+              onChange={(event) => setWakeColor(event.target.checked ? null : "#ff6b6b")}
+            />
+            Mouse trail uses the orb&apos;s colours
+          </label>
+          {wakeColor !== null && (
+            <input
+              type="color"
+              aria-label="Mouse trail colour"
+              value={wakeColor}
+              onChange={(event) => setWakeColor(event.target.value)}
+            />
+          )}
+        </div>
 
         <label className="mt-4 block text-sm font-medium" htmlFor="lab-view">
           Page type

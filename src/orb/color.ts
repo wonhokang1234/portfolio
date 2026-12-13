@@ -5,3 +5,6 @@ export function hexToRgb(hex: string): RGB {
   if (!match) throw new Error(`Expected a colour like #rrggbb, got "${hex}"`);
   return [parseInt(match[1], 16) / 255, parseInt(match[2], 16) / 255, parseInt(match[3], 16) / 255];
 }
+
+/** The orb's own colour before it has absorbed anything: a pale, cool blue. */
+export const BASE_COLOR: RGB = [0x8f / 255, 0xb8 / 255, 1];

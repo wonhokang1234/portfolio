@@ -23,6 +23,8 @@ uniform float uSatellites;
 uniform float uHighlight; // satellite index, or -1
 uniform vec2 uPointer;    // px, origin bottom-left
 uniform float uOpacity;
+uniform sampler2D uWake;   // pointer wake, premultiplied
+uniform float uWakeOpacity;
 
 const float TAU = 6.2831853;
 const float REACH = 2.5;  // nothing is drawn beyond this many radii
@@ -132,9 +134,12 @@ vec3 bodyColor(vec3 p, vec3 n) {
 }
 
 void main() {
+  // the pointer wake sits under the orb
+  vec4 wake = texture2D(uWake, gl_FragCoord.xy / uRes) * 0.7 * uWakeOpacity;
+
   vec2 uv = (gl_FragCoord.xy - uCenter) / uRadius;
   if (dot(uv, uv) > REACH * REACH) {
-    gl_FragColor = vec4(0.0);
+    gl_FragColor = wake;
     return;
   }
 
@@ -189,6 +194,7 @@ void main() {
     outCol = vec4(col * alpha, alpha) + outCol * (1.0 - alpha);
   }
 
-  gl_FragColor = outCol * uOpacity;
+  outCol *= uOpacity;
+  gl_FragColor = outCol + wake * (1.0 - outCol.a);
 }
 `;

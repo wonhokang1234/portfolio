@@ -3,13 +3,15 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { BASE_COLOR } from "./color";
 import { reportContextLost } from "./mode";
 import { orbFragment, orbVertex } from "./shaders/orb.frag";
+import { wakeFragment, wakeVertex } from "./shaders/wake.frag";
 import { orb } from "./store";
 import { currentTarget } from "./target";
 import type { RGB } from "./types";
+import { decayFactor, stampStrength } from "./wake";
 
-export const BASE_COLOR: RGB = [0x8f / 255, 0xb8 / 255, 1];
 
 /** Exponential easing toward a target, independent of frame rate. */
 const damp = (from: number, to: number, rate: number, dt: number) =>
@@ -34,7 +36,74 @@ function makeUniforms() {
     uHighlight: { value: -1 },
     uPointer: { value: new THREE.Vector2(-1e5, -1e5) },
     uOpacity: { value: 0 },
+    uWake: { value: null as THREE.Texture | null },
+    uWakeOpacity: { value: 1 },
   };
+}
+
+/** Stamp radius as a fraction of the shorter viewport side. */
+const WAKE_RADIUS = 0.06;
+/** The wake buffer is this fraction of the canvas resolution. It is blurry by nature. */
+const WAKE_SCALE = 0.25;
+
+/** Everything needed to draw the wake into its own low-resolution buffer. */
+function makeWake(gl: THREE.WebGLRenderer) {
+  const floatOk = gl.extensions.has("EXT_color_buffer_float") || gl.extensions.has("EXT_color_buffer_half_float");
+  const options = {
+    type: floatOk ? THREE.HalfFloatType : THREE.UnsignedByteType,
+    minFilter: THREE.LinearFilter,
+    magFilter: THREE.LinearFilter,
+    depthBuffer: false,
+  };
+  const material = new THREE.ShaderMaterial({
+    vertexShader: wakeVertex,
+    fragmentShader: wakeFragment,
+    depthTest: false,
+    depthWrite: false,
+    uniforms: {
+      uPrev: { value: null },
+      uDecay: { value: 1 },
+      uFrom: { value: new THREE.Vector2() },
+      uTo: { value: new THREE.Vector2() },
+      uStrength: { value: 0 },
+      uColor: { value: new THREE.Vector3() },
+      uAspect: { value: 1 },
+      uRadius: { value: WAKE_RADIUS },
+      uTime: { value: 0 },
+    },
+  });
+  const scene = new THREE.Scene();
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+  quad.frustumCulled = false;
+  scene.add(quad);
+  return {
+    read: new THREE.WebGLRenderTarget(2, 2, options),
+    write: new THREE.WebGLRenderTarget(2, 2, options),
+    material,
+    scene,
+    camera: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1),
+    dispose() {
+      this.read.dispose();
+      this.write.dispose();
+      material.dispose();
+      quad.geometry.dispose();
+    },
+  };
+}
+
+/** The orb's overall colour right now: the base with each absorbed colour mixed in. */
+function mixedColor(accents: THREE.Vector3[], weights: number[]): RGB {
+  const out: RGB = [...BASE_COLOR];
+  for (let i = 0; i < 4; i++) {
+    const k = weights[i] * 0.5;
+    out[0] += (accents[i].x - out[0]) * k;
+    out[1] += (accents[i].y - out[1]) * k;
+    out[2] += (accents[i].z - out[2]) * k;
+  }
+  // deepen it a little: a pale wash would not show on the pale page
+  const luma = 0.299 * out[0] + 0.587 * out[1] + 0.114 * out[2];
+  for (let c = 0; c < 3; c++) out[c] = Math.min(1, Math.max(0, luma + (out[c] - luma) * 1.7 - 0.08));
+  return out;
 }
 
 function OrbQuad() {
@@ -50,9 +119,23 @@ function OrbQuad() {
     satellites: number;
   } | null>(null);
   const pointer = useRef<{ x: number; y: number } | null>(null);
+  // where the pointer was when the wake was last stamped
+  const stamped = useRef<{ x: number; y: number } | null>(null);
+  const wake = useRef<ReturnType<typeof makeWake> | null>(null);
+
+  useEffect(() => {
+    const created = makeWake(gl);
+    wake.current = created;
+    return () => {
+      wake.current = null;
+      created.dispose();
+    };
+  }, [gl]);
 
   useEffect(() => {
     const onMove = (event: PointerEvent) => {
+      // touch has no hovering pointer, so it neither leans the orb nor leaves a wake
+      if (event.pointerType === "touch") return;
       pointer.current = { x: event.clientX, y: event.clientY };
     };
     window.addEventListener("pointermove", onMove, { passive: true });
@@ -103,6 +186,42 @@ function OrbQuad() {
     uniforms.uOpacity.value = d.opacity;
     uniforms.uSatellites.value = d.satellites;
     uniforms.uHighlight.value = orb.highlightGroup ?? -1;
+
+    const w4 = wake.current;
+    if (w4) {
+      const ww = Math.max(2, Math.round(w * WAKE_SCALE));
+      const wh = Math.max(2, Math.round(h * WAKE_SCALE));
+      if (w4.read.width !== ww || w4.read.height !== wh) {
+        w4.read.setSize(ww, wh);
+        w4.write.setSize(ww, wh);
+        stamped.current = null;
+      }
+      const now = pointer.current;
+      const before = stamped.current ?? now;
+      const u = w4.material.uniforms;
+      let strength = 0;
+      if (now && before) {
+        const speed = Math.hypot(now.x - before.x, now.y - before.y) / (dt * 1000);
+        strength = stampStrength(speed);
+        u.uFrom.value.set(before.x / size.width, 1 - before.y / size.height);
+        u.uTo.value.set(now.x / size.width, 1 - now.y / size.height);
+        stamped.current = { ...now };
+      }
+      // with no colour set, the wake takes the orb's own current colour
+      const tint = orb.wakeColor ?? mixedColor(uniforms.uAccents.value, uniforms.uWeights.value);
+      u.uColor.value.set(tint[0], tint[1], tint[2]);
+      u.uStrength.value = strength;
+      u.uDecay.value = decayFactor(dt);
+      u.uAspect.value = size.width / size.height;
+      u.uTime.value = uniforms.uTime.value;
+      u.uPrev.value = w4.read.texture;
+      gl.setRenderTarget(w4.write);
+      gl.render(w4.scene, w4.camera);
+      gl.setRenderTarget(null);
+      [w4.read, w4.write] = [w4.write, w4.read];
+      uniforms.uWake.value = w4.read.texture;
+      uniforms.uWakeOpacity.value = orb.view === "hidden" ? 0 : 1;
+    }
 
     const accents = uniforms.uAccents.value as THREE.Vector3[];
     const weights = uniforms.uWeights.value as number[];
