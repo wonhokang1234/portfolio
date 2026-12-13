@@ -25,3 +25,8 @@ export const orb: {
   wakeColor: null,
   highlightGroup: null,
 };
+
+// A handle for debugging and browser tests: `__orb` in the console shows the live state.
+if (typeof window !== "undefined") {
+  (window as Window & { __orb?: typeof orb }).__orb = orb;
+}
